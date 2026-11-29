@@ -80,7 +80,7 @@ class MockData {
       code: '1',
       title: 'Two Sum',
       difficulty: ProblemDifficulty.easy,
-      tags: ['Array', 'Hash Table', 'Math'],
+      tags: ['DSA', 'Array', 'Hash Table', 'Math'],
       description:
           'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nYou can return the answer in any order.',
       inputFormat:
@@ -160,32 +160,6 @@ public:
                 return [seen[complement], i]
             seen[num] = i
         return []''',
-        'Go': '''package main
-
-func twoSum(nums []int, target int) []int {
-    seen := make(map[int]int)
-    for i, num := range nums {
-        complement := target - num
-        if idx, ok := seen[complement]; ok {
-            return []int{idx, i}
-        }
-        seen[num] = i
-    }
-    return nil
-}''',
-        'Dart': '''class Solution {
-  List<int> twoSum(List<int> nums, int target) {
-    final Map<int, int> map = {};
-    for (int i = 0; i < nums.length; i++) {
-      final complement = target - nums[i];
-      if (map.containsKey(complement)) {
-        return [map[complement]!, i];
-      }
-      map[nums[i]] = i;
-    }
-    return [-1, -1];
-  }
-}''',
       },
     ),
     ProblemModel(
@@ -193,7 +167,7 @@ func twoSum(nums []int, target int) []int {
       code: '2',
       title: 'Array Reverse',
       difficulty: ProblemDifficulty.easy,
-      tags: ['Array', 'Two Pointers'],
+      tags: ['DSA', 'Array', 'Two Pointers'],
       description:
           'Given an array of integers, reverse the array in-place with O(1) auxiliary memory.',
       inputFormat: 'First line contains integer n. Second line contains n integers.',
@@ -209,11 +183,71 @@ func twoSum(nums []int, target int) []int {
       acceptanceRate: 88,
     ),
     ProblemModel(
-      id: 'p_longest_subarray',
+      id: 'p_second_highest_salary',
       code: '3',
+      title: 'Second Highest Salary',
+      difficulty: ProblemDifficulty.easy,
+      tags: ['SQL', 'Database'],
+      description:
+          'Write an SQL query to report the second highest salary from the Employee table. If there is no second highest salary, return null.',
+      inputFormat: 'Employee table with id (int), salary (int).',
+      outputFormat: 'Single row table with SecondHighestSalary column.',
+      constraints: ['1 <= Employee.length <= 10^4'],
+      sampleTestCases: [
+        const TestCase(
+          input: 'Employee = [[1, 100], [2, 200], [3, 300]]',
+          expectedOutput: '200',
+        ),
+      ],
+      points: 100,
+      acceptanceRate: 62,
+    ),
+    ProblemModel(
+      id: 'p_rate_limiter',
+      code: '4',
+      title: 'Design API Rate Limiter',
+      difficulty: ProblemDifficulty.medium,
+      tags: ['API', 'System Design'],
+      description:
+          'Implement a Token Bucket or Sliding Window Log algorithm to rate limit HTTP API requests for each client IP within a rolling time window.',
+      inputFormat: 'Capacity of bucket, refill rate per second, request timestamps.',
+      outputFormat: 'List of booleans representing HTTP 200 OK or 429 Too Many Requests.',
+      constraints: ['1 <= requests.length <= 10^5'],
+      sampleTestCases: [
+        const TestCase(
+          input: 'capacity = 3, refillRate = 1/sec, requests = [0s, 0s, 0s, 0s]',
+          expectedOutput: '[true, true, true, false]',
+        ),
+      ],
+      points: 200,
+      acceptanceRate: 55,
+    ),
+    ProblemModel(
+      id: 'p_lru_cache',
+      code: '5',
+      title: 'Design LRU Cache Object',
+      difficulty: ProblemDifficulty.medium,
+      tags: ['OOP', 'Design Patterns'],
+      description:
+          'Design a Data Structure for a Least Recently Used (LRU) Cache using Object-Oriented Programming principles with O(1) time complexity for get and put operations.',
+      inputFormat: 'Capacity integer and list of get/put operations.',
+      outputFormat: 'List of return values from get calls.',
+      constraints: ['1 <= capacity <= 3000'],
+      sampleTestCases: [
+        const TestCase(
+          input: 'LRUCache(2), put(1,1), put(2,2), get(1), put(3,3), get(2)',
+          expectedOutput: '[null, null, null, 1, null, -1]',
+        ),
+      ],
+      points: 200,
+      acceptanceRate: 48,
+    ),
+    ProblemModel(
+      id: 'p_longest_subarray',
+      code: '6',
       title: 'Longest Subarray with Sum K',
       difficulty: ProblemDifficulty.medium,
-      tags: ['Sliding Window', 'Hash Table', 'Prefix Sum'],
+      tags: ['DSA', 'Sliding Window', 'Hash Table', 'Prefix Sum'],
       description:
           'Given an array of integers and an integer k, find the length of the longest continuous subarray whose elements sum up to k.',
       inputFormat: 'n, followed by n integers, followed by target k.',
@@ -231,10 +265,10 @@ func twoSum(nums []int, target int) []int {
     ),
     ProblemModel(
       id: 'p_palindrome',
-      code: '4',
+      code: '7',
       title: 'Palindrome Partitioning',
       difficulty: ProblemDifficulty.medium,
-      tags: ['String', 'Backtracking', 'Dynamic Programming'],
+      tags: ['DSA', 'String', 'Backtracking', 'Dynamic Programming'],
       description:
           'Given a string s, partition s such that every substring of the partition is a palindrome. Return all possible palindrome partitioning of s.',
       inputFormat: 'A single string s.',
@@ -251,10 +285,10 @@ func twoSum(nums []int, target int) []int {
     ),
     ProblemModel(
       id: 'p_max_profit',
-      code: '5',
+      code: '8',
       title: 'Maximum Profit in Stock Trading',
       difficulty: ProblemDifficulty.hard,
-      tags: ['Dynamic Programming', 'State Machine', 'Greedy'],
+      tags: ['DSA', 'Dynamic Programming', 'State Machine', 'Greedy'],
       description:
           'You are given an array prices where prices[i] is the price of a given stock on the ith day, and an integer k representing maximum transactions allowed. Find the maximum profit you can achieve.',
       inputFormat: 'k and array of daily prices.',

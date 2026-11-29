@@ -22,8 +22,18 @@ class ProblemListScreen extends ConsumerWidget {
     final filter = ref.watch(problemFilterProvider);
     final filterNotifier = ref.read(problemFilterProvider.notifier);
 
+    // Sync URL category query parameter
+    final categoryParam = GoRouterState.of(context).uri.queryParameters['category'];
+    if (categoryParam != null && categoryParam != filter.category) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        filterNotifier.setCategory(categoryParam);
+      });
+    }
+
     return AppLayout(
-      title: 'Practice Problems',
+      title: filter.category != null && filter.category!.isNotEmpty
+          ? 'Practice Problems (${filter.category})'
+          : 'Practice Problems',
       currentRoute: RouteNames.problems,
       topbarActions: [
         NeoButton(
@@ -39,54 +49,97 @@ class ProblemListScreen extends ConsumerWidget {
           // Filter & Search bar
           NeoCard(
             padding: const EdgeInsets.all(14),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  flex: 3,
-                  child: NeoTextField(
-                    hintText: 'Search problems by title, tags or concepts...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    onChanged: (val) => filterNotifier.setSearchQuery(val),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildDifficultyChip(
-                          label: 'All Difficulties',
-                          isSelected: filter.difficulty == null,
-                          onTap: () => filterNotifier.setDifficulty(null),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildDifficultyChip(
-                          label: 'Easy',
-                          isSelected: filter.difficulty == ProblemDifficulty.easy,
-                          color: AppColors.green,
-                          onTap: () => filterNotifier.setDifficulty(ProblemDifficulty.easy),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildDifficultyChip(
-                          label: 'Medium',
-                          isSelected: filter.difficulty == ProblemDifficulty.medium,
-                          color: AppColors.yellow,
-                          onTap: () => filterNotifier.setDifficulty(ProblemDifficulty.medium),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildDifficultyChip(
-                          label: 'Hard',
-                          isSelected: filter.difficulty == ProblemDifficulty.hard,
-                          color: AppColors.red,
-                          textColor: Colors.white,
-                          onTap: () => filterNotifier.setDifficulty(ProblemDifficulty.hard),
-                        ),
-                      ],
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: NeoTextField(
+                        hintText: 'Search problems by title, tags or concepts...',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        onChanged: (val) => filterNotifier.setSearchQuery(val),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildDifficultyChip(
+                              label: 'All Difficulties',
+                              isSelected: filter.difficulty == null,
+                              onTap: () => filterNotifier.setDifficulty(null),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildDifficultyChip(
+                              label: 'Easy',
+                              isSelected: filter.difficulty == ProblemDifficulty.easy,
+                              color: AppColors.green,
+                              onTap: () => filterNotifier.setDifficulty(ProblemDifficulty.easy),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildDifficultyChip(
+                              label: 'Medium',
+                              isSelected: filter.difficulty == ProblemDifficulty.medium,
+                              color: AppColors.yellow,
+                              onTap: () => filterNotifier.setDifficulty(ProblemDifficulty.medium),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildDifficultyChip(
+                              label: 'Hard',
+                              isSelected: filter.difficulty == ProblemDifficulty.hard,
+                              color: AppColors.red,
+                              textColor: Colors.white,
+                              onTap: () => filterNotifier.setDifficulty(ProblemDifficulty.hard),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+                if (filter.category != null && filter.category!.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Text(
+                        'Filtered Track: ',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      InkWell(
+                        onTap: () => filterNotifier.setCategory(null),
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.yellow,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: AppColors.border, width: 1.5),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                filter.category!,
+                                style: AppTextStyles.badge.copyWith(color: AppColors.textPrimary),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.close_rounded, size: 14, color: AppColors.textPrimary),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

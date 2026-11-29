@@ -6,24 +6,29 @@ class ProblemFilterState {
   final String searchQuery;
   final ProblemDifficulty? difficulty;
   final String? selectedTag;
+  final String? category;
 
   const ProblemFilterState({
     this.searchQuery = '',
     this.difficulty,
     this.selectedTag,
+    this.category,
   });
 
   ProblemFilterState copyWith({
     String? searchQuery,
     ProblemDifficulty? difficulty,
     String? selectedTag,
+    String? category,
     bool clearDifficulty = false,
     bool clearTag = false,
+    bool clearCategory = false,
   }) {
     return ProblemFilterState(
       searchQuery: searchQuery ?? this.searchQuery,
       difficulty: clearDifficulty ? null : (difficulty ?? this.difficulty),
       selectedTag: clearTag ? null : (selectedTag ?? this.selectedTag),
+      category: clearCategory ? null : (category ?? this.category),
     );
   }
 }
@@ -91,6 +96,14 @@ class ProblemFilterNotifier extends Notifier<ProblemFilterState> {
       state = state.copyWith(selectedTag: tag);
     }
   }
+
+  void setCategory(String? category) {
+    if (category == null || category.isEmpty) {
+      state = state.copyWith(clearCategory: true);
+    } else {
+      state = state.copyWith(category: category);
+    }
+  }
 }
 
 final problemListProvider = NotifierProvider<ProblemNotifier, List<ProblemModel>>(ProblemNotifier.new);
@@ -115,6 +128,12 @@ final filteredProblemsProvider = Provider<List<ProblemModel>>((ref) {
 
     if (filter.selectedTag != null && !p.tags.contains(filter.selectedTag)) {
       return false;
+    }
+
+    if (filter.category != null && filter.category!.isNotEmpty) {
+      final cat = filter.category!.toUpperCase();
+      final matchTag = p.tags.any((t) => t.toUpperCase() == cat);
+      if (!matchTag) return false;
     }
 
     return true;

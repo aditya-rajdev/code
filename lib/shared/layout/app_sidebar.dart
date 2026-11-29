@@ -62,7 +62,7 @@ class AppSidebar extends StatelessWidget {
                 _buildNavItem(
                   context,
                   icon: Icons.emoji_events_rounded,
-                  label: 'Contests',
+                  label: 'Contest',
                   route: RouteNames.contests,
                   isActive: currentRoute.startsWith(RouteNames.contests) ||
                       currentRoute == RouteNames.createContest,
@@ -70,25 +70,8 @@ class AppSidebar extends StatelessWidget {
                 ),
                 _buildNavItem(
                   context,
-                  icon: Icons.code_rounded,
-                  label: 'Problems',
-                  route: RouteNames.problems,
-                  isActive: currentRoute.startsWith(RouteNames.problems) ||
-                      currentRoute == RouteNames.createProblem,
-                  accentColor: AppColors.yellow,
-                ),
-                _buildNavItem(
-                  context,
-                  icon: Icons.terminal_rounded,
-                  label: 'Online IDE',
-                  route: RouteNames.ide,
-                  isActive: currentRoute == RouteNames.ide,
-                  accentColor: AppColors.yellow,
-                ),
-                _buildNavItem(
-                  context,
                   icon: Icons.sports_kabaddi_rounded,
-                  label: '1v1 Duel Arena',
+                  label: '1v1',
                   route: RouteNames.duel1v1,
                   isActive: currentRoute == RouteNames.duel1v1,
                   accentColor: AppColors.orange,
@@ -96,7 +79,7 @@ class AppSidebar extends StatelessWidget {
                 _buildNavItem(
                   context,
                   icon: Icons.group_work_rounded,
-                  label: 'Squad 2v2',
+                  label: '2v2 Squad',
                   route: RouteNames.squad2v2,
                   isActive: currentRoute == RouteNames.squad2v2,
                   accentColor: AppColors.orange,
@@ -111,6 +94,69 @@ class AppSidebar extends StatelessWidget {
                 ),
                 _buildNavItem(
                   context,
+                  icon: Icons.school_rounded,
+                  label: 'College Hub',
+                  route: RouteNames.college,
+                  isActive: currentRoute == RouteNames.college,
+                  accentColor: AppColors.teal,
+                ),
+
+                // Practice Section Header & Sub-items
+                if (!isCompact)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 4, left: 12),
+                    child: Text(
+                      'PRACTICE',
+                      style: AppTextStyles.badge.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textMuted,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Divider(thickness: 1, height: 1),
+                  ),
+
+                _buildNavItem(
+                  context,
+                  icon: Icons.account_tree_rounded,
+                  label: 'DSA',
+                  route: '${RouteNames.problems}?category=DSA',
+                  isActive: currentRoute.contains('category=DSA') ||
+                      (currentRoute == RouteNames.problems && !currentRoute.contains('category=')),
+                  accentColor: AppColors.yellow,
+                ),
+                _buildNavItem(
+                  context,
+                  icon: Icons.storage_rounded,
+                  label: 'SQL',
+                  route: '${RouteNames.problems}?category=SQL',
+                  isActive: currentRoute.contains('category=SQL'),
+                  accentColor: AppColors.yellow,
+                ),
+                _buildNavItem(
+                  context,
+                  icon: Icons.api_rounded,
+                  label: 'API',
+                  route: '${RouteNames.problems}?category=API',
+                  isActive: currentRoute.contains('category=API'),
+                  accentColor: AppColors.yellow,
+                ),
+                _buildNavItem(
+                  context,
+                  icon: Icons.view_in_ar_rounded,
+                  label: 'OOP',
+                  route: '${RouteNames.problems}?category=OOP',
+                  isActive: currentRoute.contains('category=OOP'),
+                  accentColor: AppColors.yellow,
+                ),
+
+                _buildNavItem(
+                  context,
                   icon: Icons.bar_chart_rounded,
                   label: 'Ranking',
                   route: RouteNames.leaderboard,
@@ -119,43 +165,11 @@ class AppSidebar extends StatelessWidget {
                 ),
                 _buildNavItem(
                   context,
-                  icon: Icons.school_rounded,
-                  label: 'College Hub',
-                  route: RouteNames.college,
-                  isActive: currentRoute == RouteNames.college,
-                  accentColor: AppColors.teal,
-                ),
-                _buildNavItem(
-                  context,
                   icon: Icons.people_alt_rounded,
-                  label: 'Friends',
+                  label: 'Friend',
                   route: RouteNames.friends,
                   isActive: currentRoute == RouteNames.friends,
                   accentColor: AppColors.yellow,
-                ),
-                _buildNavItem(
-                  context,
-                  icon: Icons.person_rounded,
-                  label: 'Profile',
-                  route: RouteNames.profile,
-                  isActive: currentRoute == RouteNames.profile,
-                  accentColor: AppColors.yellow,
-                ),
-                _buildNavItem(
-                  context,
-                  icon: Icons.settings_rounded,
-                  label: 'Settings',
-                  route: RouteNames.settings,
-                  isActive: currentRoute == RouteNames.settings,
-                  accentColor: AppColors.yellow,
-                ),
-                _buildNavItem(
-                  context,
-                  icon: Icons.shield_rounded,
-                  label: 'Security',
-                  route: RouteNames.security,
-                  isActive: currentRoute == RouteNames.security,
-                  accentColor: AppColors.red,
                 ),
               ],
             ),
