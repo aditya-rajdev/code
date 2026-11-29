@@ -11,6 +11,7 @@ class AppLayout extends StatelessWidget {
   final Widget? leading;
   final List<Widget>? topbarActions;
   final bool hideSidebar;
+  final Widget? rightPanel;
 
   const AppLayout({
     super.key,
@@ -20,6 +21,7 @@ class AppLayout extends StatelessWidget {
     this.leading,
     this.topbarActions,
     this.hideSidebar = false,
+    this.rightPanel,
   });
 
   @override
@@ -29,6 +31,7 @@ class AppLayout extends StatelessWidget {
         final isMobile = constraints.maxWidth < AppDimensions.mobileBreakpoint;
         final isTablet = constraints.maxWidth >= AppDimensions.mobileBreakpoint &&
             constraints.maxWidth < AppDimensions.tabletBreakpoint;
+        final isWideDesktop = constraints.maxWidth >= 1200;
 
         if (hideSidebar) {
           return Scaffold(
@@ -90,7 +93,7 @@ class AppLayout extends StatelessWidget {
           );
         }
 
-        // Desktop / Tablet layout with fixed Neo-brutalist sidebar
+        // Desktop / Tablet layout with fixed Neo-brutalist sidebar & optional 3rd right panel
         return Scaffold(
           backgroundColor: AppColors.background,
           body: SafeArea(
@@ -118,6 +121,15 @@ class AppLayout extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (isWideDesktop && rightPanel != null) ...[
+                    const SizedBox(width: 16),
+                    SizedBox(
+                      width: 290,
+                      child: SingleChildScrollView(
+                        child: rightPanel!,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

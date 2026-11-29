@@ -1,7 +1,24 @@
+import 'package:flutter/material.dart';
 import '../models/contest_model.dart';
 import '../models/leaderboard_entry.dart';
 import '../models/problem_model.dart';
 import '../models/user_model.dart';
+
+class TrendingCompany {
+  final String name;
+  final String questionCount;
+  final String trendCount;
+  final Color logoBgColor;
+  final String logoLetter;
+
+  const TrendingCompany({
+    required this.name,
+    required this.questionCount,
+    required this.trendCount,
+    required this.logoBgColor,
+    required this.logoLetter,
+  });
+}
 
 class MockData {
   static const UserModel currentUser = UserModel(
@@ -12,7 +29,7 @@ class MockData {
     avatarLetter: 'A',
     rating: 1247,
     globalRank: 'Top 5%',
-    streak: 14,
+    streak: 18,
     longestStreak: 28,
     totalActiveDays: 94,
     problemsSolved: 142,
@@ -25,6 +42,37 @@ class MockData {
     preferredLanguage: 'Java',
     bio: 'Think. Code. Compete. Aiming for Grandmaster on CodeArena! 🚀',
   );
+
+  static const List<TrendingCompany> trendingCompanies = [
+    TrendingCompany(
+      name: 'Google',
+      questionCount: '2,301 Questions',
+      trendCount: '16',
+      logoBgColor: Color(0xFFEA4335),
+      logoLetter: 'G',
+    ),
+    TrendingCompany(
+      name: 'Amazon',
+      questionCount: '2,008 Questions',
+      trendCount: '25',
+      logoBgColor: Color(0xFFFF9900),
+      logoLetter: 'A',
+    ),
+    TrendingCompany(
+      name: 'Microsoft',
+      questionCount: '1,845 Questions',
+      trendCount: '12',
+      logoBgColor: Color(0xFF00A4EF),
+      logoLetter: 'M',
+    ),
+    TrendingCompany(
+      name: 'Meta',
+      questionCount: '1,620 Questions',
+      trendCount: '19',
+      logoBgColor: Color(0xFF0668E1),
+      logoLetter: 'M',
+    ),
+  ];
 
   static final List<ProblemModel> problems = [
     ProblemModel(

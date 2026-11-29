@@ -8,10 +8,11 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/neo_badge.dart';
 import '../../../../core/widgets/neo_button.dart';
 import '../../../../core/widgets/neo_card.dart';
+import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/layout/app_layout.dart';
-import '../../../../shared/models/contest_model.dart';
+import '../../../../shared/models/user_model.dart';
 import '../../../../shared/providers/auth_provider.dart';
-import '../../../../shared/providers/contest_provider.dart';
+import '../../../../shared/providers/friends_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -20,379 +21,279 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
     final user = auth.user;
-    final contests = ref.watch(contestListProvider);
 
-    return AppLayout(
-      title: 'Dashboard',
-      currentRoute: RouteNames.dashboard,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Welcome Header & Quick Stats Row matching reference image
-            _buildWelcomeAndStatsHeader(context, user),
-            const SizedBox(height: 16),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWideDesktop = constraints.maxWidth >= 1200;
+        final rightPanel = _buildRightUtilityPanel(context, user);
 
-            // Featured Weekly Contest Banner with Checkered Pattern Accent matching reference image
-            _buildFeaturedContestBanner(context, ref),
-            const SizedBox(height: 20),
+        return AppLayout(
+          title: 'Dashboard',
+          currentRoute: RouteNames.dashboard,
+          rightPanel: isWideDesktop ? rightPanel : null,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 1. Top 4 Quick Action Cards
+                _buildQuickActionCards(context),
+                const SizedBox(height: 20),
 
-            // Quick Actions Bar
-            _buildQuickActions(context),
-            const SizedBox(height: 24),
+                // 2. Upcoming Contests Section
+                _buildUpcomingContestsSection(context),
+                const SizedBox(height: 20),
 
-            // Upcoming Contests Section matching reference image
-            _buildUpcomingContestsSection(context, contests),
-            const SizedBox(height: 24),
+                // 3. Bottom Split Section (Active Multiplayer Rooms & Friend Activity)
+                _buildBottomSplitSection(context, ref),
 
-            // Two-column section: Live Multiplayer Competitions & Friend Activity
-            _buildLiveBattlesAndActivity(context),
-          ],
-        ),
-      ),
+                // Stack Right Utility Panel at bottom on Tablet/Mobile (< 1200px)
+                if (!isWideDesktop) ...[
+                  const SizedBox(height: 24),
+                  rightPanel,
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildWelcomeAndStatsHeader(BuildContext context, dynamic user) {
+  // ===========================================================================
+  // 1. Quick Action Cards (4 Cards)
+  // ===========================================================================
+  Widget _buildQuickActionCards(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isMobile = constraints.maxWidth < 650;
+        final isNarrow = constraints.maxWidth < 720;
 
-        final welcomeColumn = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Welcome back, ${user?.username ?? "AdityaRaj"} 👋',
-              style: AppTextStyles.h1.copyWith(fontSize: 26),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Keep coding, keep climbing!',
-              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
+        final card1 = _buildQuickCard(
+          context: context,
+          title: '1v1 Duel Arena',
+          subtitle: 'Instant Head-to-Head',
+          backgroundColor: AppColors.orange,
+          textColor: AppColors.textPrimary,
+          icon: Icons.people_alt_rounded,
+          route: RouteNames.duel1v1,
         );
 
-        final statsRow = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildStatCard(
-              icon: Icons.emoji_events_rounded,
-              iconColor: AppColors.yellow,
-              value: '${user?.rating ?? 1247}',
-              label: 'Rating',
-            ),
-            const SizedBox(width: 12),
-            _buildStatCard(
-              icon: Icons.local_fire_department_rounded,
-              iconColor: AppColors.orange,
-              value: '${user?.streak ?? 14}',
-              label: 'Streak',
-            ),
-            const SizedBox(width: 12),
-            _buildStatCard(
-              icon: Icons.rocket_launch_rounded,
-              iconColor: AppColors.blue,
-              value: user?.globalRank ?? 'Top 5%',
-              label: 'Global',
-            ),
-          ],
+        final card2 = _buildQuickCard(
+          context: context,
+          title: 'Create Contest',
+          subtitle: '1v1, 2v2 or Group',
+          backgroundColor: AppColors.purple,
+          textColor: Colors.white,
+          icon: Icons.add_circle_outline_rounded,
+          route: RouteNames.createContest,
         );
 
-        if (isMobile) {
+        final card3 = _buildQuickCard(
+          context: context,
+          title: 'Practice Problems',
+          subtitle: 'Solve DSA Challenges',
+          backgroundColor: AppColors.yellow,
+          textColor: AppColors.textPrimary,
+          icon: Icons.code_rounded,
+          route: RouteNames.problems,
+        );
+
+        final card4 = _buildQuickCard(
+          context: context,
+          title: 'College Cup',
+          subtitle: 'Campus Leaderboard',
+          backgroundColor: AppColors.teal,
+          textColor: AppColors.textPrimary,
+          icon: Icons.school_rounded,
+          route: RouteNames.college,
+        );
+
+        if (isNarrow) {
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              welcomeColumn,
-              const SizedBox(height: 14),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: statsRow,
+              Row(
+                children: [
+                  Expanded(child: card1),
+                  const SizedBox(width: 12),
+                  Expanded(child: card2),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: card3),
+                  const SizedBox(width: 12),
+                  Expanded(child: card4),
+                ],
               ),
             ],
           );
         }
 
         return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(child: welcomeColumn),
-            statsRow,
+            Expanded(child: card1),
+            const SizedBox(width: 12),
+            Expanded(child: card2),
+            const SizedBox(width: 12),
+            Expanded(child: card3),
+            const SizedBox(width: 12),
+            Expanded(child: card4),
           ],
         );
       },
     );
   }
 
-  Widget _buildStatCard({
+  Widget _buildQuickCard({
+    required BuildContext context,
+    required String title,
+    required String subtitle,
+    required Color backgroundColor,
+    required Color textColor,
     required IconData icon,
-    required Color iconColor,
-    required String value,
-    required String label,
+    required String route,
   }) {
-    return NeoCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      borderRadius: AppDimensions.radiusMedium,
-      shadowOffset: const Offset(2.5, 2.5),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border, width: 1.5),
-            ),
-            child: Icon(icon, color: AppColors.textPrimary, size: 20),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTextStyles.h3.copyWith(fontSize: 16),
-          ),
-          Text(
-            label,
-            style: AppTextStyles.bodySmall.copyWith(fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFeaturedContestBanner(BuildContext context, WidgetRef ref) {
-    return NeoCard(
-      padding: EdgeInsets.zero,
-      backgroundColor: AppColors.yellow,
-      borderRadius: AppDimensions.radiusLarge,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppDimensions.radiusLarge - 2),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isMobile = constraints.maxWidth < 600;
-
-            return Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                            border: Border.all(color: AppColors.border, width: 2),
-                          ),
-                          child: const Icon(Icons.emoji_events_rounded, size: 32, color: AppColors.textPrimary),
-                        ),
-                        const SizedBox(width: 18),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Weekly Contest',
-                                style: AppTextStyles.h2.copyWith(fontSize: 22),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Starts in 2d 14h 32m',
-                                style: AppTextStyles.bodyMedium.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        NeoButton(
-                          text: 'Register →',
-                          variant: NeoButtonVariant.dark,
-                          onPressed: () {
-                            ref.read(contestListProvider.notifier).toggleRegistration('c_global_1');
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Registered for Weekly Contest! Check your schedule.'),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
+    return InkWell(
+      onTap: () => context.go(route),
+      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+      child: NeoCard(
+        backgroundColor: backgroundColor,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        shadowOffset: const Offset(3, 3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: textColor.withValues(alpha: 0.4),
+                  width: 1.5,
                 ),
-
-                // Checkered Flag Neo-Brutalist Pattern Accent matching reference image
-                if (!isMobile)
-                  Container(
-                    width: 70,
-                    height: 100,
-                    decoration: const BoxDecoration(
-                      border: Border(left: BorderSide(color: AppColors.border, width: 2)),
-                    ),
-                    child: CustomPaint(
-                      painter: _CheckeredFlagPainter(),
-                    ),
-                  ),
-              ],
-            );
-          },
+              ),
+              child: Icon(icon, color: textColor, size: 20),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: AppTextStyles.h3.copyWith(
+                fontSize: 16,
+                color: textColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: 11,
+                color: textColor.withValues(alpha: 0.8),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildQuickActions(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isMobile = constraints.maxWidth < 700;
-
-        final actions = [
-          _buildActionCard(
-            context,
-            title: '1v1 Duel Arena',
-            subtitle: 'Instant Head-to-Head',
-            color: AppColors.orange,
-            icon: Icons.sports_kabaddi_rounded,
-            route: RouteNames.duel1v1,
-          ),
-          _buildActionCard(
-            context,
-            title: 'Create Contest',
-            subtitle: '1v1, 2v2 or Group',
-            color: AppColors.purple,
-            icon: Icons.add_circle_outline_rounded,
-            route: RouteNames.createContest,
-            textColor: Colors.white,
-          ),
-          _buildActionCard(
-            context,
-            title: 'Practice Problems',
-            subtitle: 'Solve DSA Challenges',
-            color: AppColors.yellow,
-            icon: Icons.code_rounded,
-            route: RouteNames.problems,
-          ),
-          _buildActionCard(
-            context,
-            title: 'College Cup',
-            subtitle: 'Campus Leaderboard',
-            color: AppColors.teal,
-            icon: Icons.school_rounded,
-            route: RouteNames.college,
-          ),
-        ];
-
-        if (isMobile) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: actions.map((a) => Padding(padding: const EdgeInsets.only(right: 12), child: SizedBox(width: 180, child: a))).toList(),
-            ),
-          );
-        }
-
-        return Row(
-          children: actions.map((a) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: a))).toList(),
-        );
-      },
-    );
-  }
-
-  Widget _buildActionCard(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required Color color,
-    required IconData icon,
-    required String route,
-    Color textColor = AppColors.textPrimary,
-  }) {
-    return NeoCard(
-      backgroundColor: color,
-      padding: const EdgeInsets.all(14),
-      borderRadius: AppDimensions.radiusMedium,
-      onTap: () => context.go(route),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: textColor, size: 24),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: AppTextStyles.h4.copyWith(color: textColor, fontSize: 14),
-          ),
-          Text(
-            subtitle,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: textColor.withValues(alpha: 0.8),
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildUpcomingContestsSection(BuildContext context, List<ContestModel> contests) {
+  // ===========================================================================
+  // 2. Upcoming Contests Section
+  // ===========================================================================
+  Widget _buildUpcomingContestsSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text('Upcoming Contests', style: AppTextStyles.h3),
-            TextButton(
-              onPressed: () => context.go(RouteNames.contests),
-              child: Text(
-                'View all →',
-                style: AppTextStyles.button.copyWith(color: AppColors.textPrimary),
+            Text(
+              'Upcoming Contests',
+              style: AppTextStyles.h2.copyWith(fontSize: 20),
+            ),
+            InkWell(
+              onTap: () => context.go(RouteNames.contests),
+              borderRadius: BorderRadius.circular(4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'View all →',
+                      style: AppTextStyles.button.copyWith(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-
-        // Grid cards matching reference image
         LayoutBuilder(
           builder: (context, constraints) {
-            final isMobile = constraints.maxWidth < 750;
+            final isMobile = constraints.maxWidth < 680;
 
-            final cards = [
-              _buildUpcomingCard(
-                title: 'Weekly Contest',
-                scope: '(Global - 2h)',
-                date: 'Dec 1, 2026 • 9:00 PM',
-                icon: Icons.public_rounded,
-                iconColor: AppColors.blue,
-              ),
-              _buildUpcomingCard(
-                title: 'College Championship',
-                scope: '(IIT Delhi - 3h)',
-                date: 'Dec 5, 2026 • 7:00 PM',
-                icon: Icons.account_balance_rounded,
-                iconColor: AppColors.purple,
-              ),
-              _buildUpcomingCard(
-                title: 'CodeSaif',
-                scope: '(Rated - 1h)',
-                date: 'Dec 8, 2026 • 9:00 PM',
-                icon: Icons.star_rounded,
-                iconColor: AppColors.yellow,
-              ),
-            ];
+            final item1 = _buildContestCard(
+              context: context,
+              title: 'Weekly Contest',
+              subtitle: '(Global - 2h)',
+              dateText: 'Dec 1, 2026 • 9:00 PM',
+              icon: Icons.public_rounded,
+              iconBgColor: const Color(0xFFDDF0FF),
+              routeId: 'c_global_1',
+            );
+
+            final item2 = _buildContestCard(
+              context: context,
+              title: 'College Championship',
+              subtitle: '(IIT Delhi - 3h)',
+              dateText: 'Dec 5, 2026 • 7:00 PM',
+              icon: Icons.account_balance_rounded,
+              iconBgColor: const Color(0xFFF0E6FF),
+              routeId: 'c_college_1',
+            );
+
+            final item3 = _buildContestCard(
+              context: context,
+              title: 'CodeSaif',
+              subtitle: '(Rated - 1h)',
+              dateText: 'Dec 8, 2026 • 9:00 PM',
+              icon: Icons.star_rounded,
+              iconBgColor: const Color(0xFFFFF9D6),
+              routeId: 'c_weekly_past',
+            );
 
             if (isMobile) {
               return Column(
-                children: cards.map((c) => Padding(padding: const EdgeInsets.only(bottom: 12), child: c)).toList(),
+                children: [
+                  item1,
+                  const SizedBox(height: 10),
+                  item2,
+                  const SizedBox(height: 10),
+                  item3,
+                ],
               );
             }
 
             return Row(
-              children: cards.map((c) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: c))).toList(),
+              children: [
+                Expanded(child: item1),
+                const SizedBox(width: 12),
+                Expanded(child: item2),
+                const SizedBox(width: 12),
+                Expanded(child: item3),
+              ],
             );
           },
         ),
@@ -400,151 +301,84 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildUpcomingCard({
+  Widget _buildContestCard({
+    required BuildContext context,
     required String title,
-    required String scope,
-    required String date,
+    required String subtitle,
+    required String dateText,
     required IconData icon,
-    required Color iconColor,
+    required Color iconBgColor,
+    required String routeId,
   }) {
-    return NeoCard(
-      padding: const EdgeInsets.all(16),
-      borderRadius: AppDimensions.radiusMedium,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border, width: 1.5),
+    return InkWell(
+      onTap: () => context.go('/contests/$routeId'),
+      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+      child: NeoCard(
+        padding: const EdgeInsets.all(16),
+        shadowOffset: const Offset(3, 3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: iconBgColor,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: AppColors.border,
+                  width: AppDimensions.borderWidthThin,
+                ),
+              ),
+              child: Icon(icon, color: AppColors.textPrimary, size: 22),
             ),
-            child: Icon(icon, color: AppColors.textPrimary, size: 22),
-          ),
-          const SizedBox(height: 12),
-          Text(title, style: AppTextStyles.h4),
-          const SizedBox(height: 2),
-          Text(scope, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-          const SizedBox(height: 8),
-          Text(date, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-        ],
+            const SizedBox(height: 14),
+            Text(
+              title,
+              style: AppTextStyles.h3.copyWith(fontSize: 16),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              dateText,
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildLiveBattlesAndActivity(BuildContext context) {
+  // ===========================================================================
+  // 3. Bottom Split Section (Active Multiplayer Rooms & Friend Activity)
+  // ===========================================================================
+  Widget _buildBottomSplitSection(BuildContext context, WidgetRef ref) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isMobile = constraints.maxWidth < 980;
+        final isMobile = constraints.maxWidth < 780;
 
-        final left = NeoCard(
-          padding: const EdgeInsets.all(20),
-          borderRadius: AppDimensions.radiusMedium,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Active Multiplayer Rooms',
-                      style: AppTextStyles.h3.copyWith(fontSize: 18),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  NeoBadge.live(),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _buildRoomTile(
-                context,
-                title: '1v1 Fast Match #9421',
-                type: 'Duel Arena',
-                players: 'AdityaRaj vs CodeMaster',
-                actionText: 'Enter Room',
-                route: RouteNames.duel1v1,
-              ),
-              const Divider(height: 20),
-              _buildRoomTile(
-                context,
-                title: 'Squad War: Binary Beasts vs Cyber Titans',
-                type: '2v2 Arena',
-                players: '4 Players Connected',
-                actionText: 'View Match',
-                route: RouteNames.squad2v2,
-              ),
-              const Divider(height: 20),
-              _buildRoomTile(
-                context,
-                title: 'IIT Delhi Weekly Group Lobby',
-                type: 'Group Room',
-                players: '10 Coders Solving',
-                actionText: 'View Lobby',
-                route: RouteNames.groupComp,
-              ),
-            ],
-          ),
-        );
-
-        final right = NeoCard(
-          padding: const EdgeInsets.all(20),
-          borderRadius: AppDimensions.radiusMedium,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Friend Activity',
-                      style: AppTextStyles.h3.copyWith(fontSize: 18),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => context.go(RouteNames.friends),
-                    child: Text('Friends →', style: AppTextStyles.button.copyWith(fontSize: 12)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _buildActivityTile(
-                avatar: 'C',
-                username: 'CodeMaster',
-                action: 'solved "Longest Subarray with Sum K"',
-                time: '12m ago',
-                color: AppColors.purple,
-              ),
-              const SizedBox(height: 12),
-              _buildActivityTile(
-                avatar: 'D',
-                username: 'DevRush',
-                action: 'won a 1v1 Duel against ByteWizard (+25 rating)',
-                time: '45m ago',
-                color: AppColors.teal,
-              ),
-              const SizedBox(height: 12),
-              _buildActivityTile(
-                avatar: 'A',
-                username: 'AryaCoder',
-                action: 'extended coding streak to 41 days! 🔥',
-                time: '2h ago',
-                color: AppColors.orange,
-              ),
-            ],
-          ),
-        );
+        final leftRoomsCard = _buildActiveMultiplayerRoomsCard(context);
+        final rightActivityCard = _buildFriendActivityCard(context, ref);
 
         if (isMobile) {
           return Column(
             children: [
-              left,
+              leftRoomsCard,
               const SizedBox(height: 16),
-              right,
+              rightActivityCard,
             ],
           );
         }
@@ -552,24 +386,97 @@ class DashboardScreen extends ConsumerWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 3, child: left),
+            Expanded(
+              flex: 65,
+              child: leftRoomsCard,
+            ),
             const SizedBox(width: 16),
-            Expanded(flex: 2, child: right),
+            Expanded(
+              flex: 35,
+              child: rightActivityCard,
+            ),
           ],
         );
       },
     );
   }
 
-  Widget _buildRoomTile(
-    BuildContext context, {
+  Widget _buildActiveMultiplayerRoomsCard(BuildContext context) {
+    return NeoCard(
+      padding: const EdgeInsets.all(18),
+      shadowOffset: const Offset(3, 3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Active Multiplayer Rooms',
+                style: AppTextStyles.h3.copyWith(fontSize: 18),
+              ),
+              const NeoBadge(
+                text: '● Live',
+                backgroundColor: AppColors.teal,
+                textColor: AppColors.textPrimary,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Room 1: 1v1
+          _buildRoomRow(
+            context: context,
+            title: '1v1 Fast Match #9421',
+            badgeText: '1v1 Arena',
+            subtitle: 'AdityaRaj vs CodeMaster',
+            buttonText: 'Enter Room',
+            onPressed: () => context.go(RouteNames.duel1v1),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(),
+          ),
+
+          // Room 2: 2v2
+          _buildRoomRow(
+            context: context,
+            title: 'Squad War: Binary Beasts vs Cyber Titans',
+            badgeText: '2v2 Arena',
+            subtitle: '4 Players Connected',
+            buttonText: 'View Match',
+            onPressed: () => context.go(RouteNames.squad2v2),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(),
+          ),
+
+          // Room 3: Group Lobby
+          _buildRoomRow(
+            context: context,
+            title: 'IIT Delhi Weekly Group Lobby',
+            badgeText: 'Group Room',
+            subtitle: '10 Coders Solving',
+            buttonText: 'View Lobby',
+            onPressed: () => context.go(RouteNames.groupComp),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoomRow({
+    required BuildContext context,
     required String title,
-    required String type,
-    required String players,
-    required String actionText,
-    required String route,
+    required String badgeText,
+    required String subtitle,
+    required String buttonText,
+    required VoidCallback onPressed,
   }) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
@@ -580,97 +487,595 @@ class DashboardScreen extends ConsumerWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  Text(title, style: AppTextStyles.h4.copyWith(fontSize: 14)),
+                  Text(
+                    title,
+                    style: AppTextStyles.h4.copyWith(fontSize: 14),
+                  ),
                   NeoBadge(
-                    text: type,
+                    text: badgeText,
                     backgroundColor: AppColors.yellow,
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
-              Text(players, style: AppTextStyles.bodySmall),
+              Text(
+                subtitle,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
           ),
         ),
+        const SizedBox(width: 12),
         NeoButton(
-          text: actionText,
+          text: buttonText,
           variant: NeoButtonVariant.primary,
           height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          onPressed: () => context.go(route),
+          onPressed: onPressed,
         ),
       ],
     );
   }
 
-  Widget _buildActivityTile({
-    required String avatar,
-    required String username,
-    required String action,
-    required String time,
-    required Color color,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.border, width: 1.5),
+  Widget _buildFriendActivityCard(BuildContext context, WidgetRef ref) {
+    final friends = ref.watch(friendsProvider);
+
+    final activities = [
+      _ActivityItem(
+        avatarLetter: 'C',
+        avatarBgColor: AppColors.purple,
+        username: 'CodeMaster',
+        action: 'solved',
+        timeAgo: '12m ago',
+      ),
+      _ActivityItem(
+        avatarLetter: 'D',
+        avatarBgColor: AppColors.teal,
+        username: 'DevRush',
+        action: 'won a 1v1',
+        timeAgo: '45m ago',
+      ),
+      _ActivityItem(
+        avatarLetter: 'A',
+        avatarBgColor: AppColors.orange,
+        username: 'AryaCoder',
+        action: '',
+        timeAgo: '2h ago',
+      ),
+      _ActivityItem(
+        avatarLetter: 'A',
+        avatarBgColor: AppColors.orange,
+        username: 'AryaCoder',
+        action: 'extended streak',
+        timeAgo: '2h ago',
+      ),
+    ];
+
+    return NeoCard(
+      padding: const EdgeInsets.all(18),
+      shadowOffset: const Offset(3, 3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Friend Activity',
+            style: AppTextStyles.h3.copyWith(fontSize: 18),
           ),
-          child: Center(
-            child: Text(
-              avatar,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+          const SizedBox(height: 16),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: activities.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final item = activities[index];
+              return Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: item.avatarBgColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.border,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        item.avatarLetter,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RichText(
+                          text: TextSpan(
+                            style: AppTextStyles.bodyMedium.copyWith(fontSize: 13),
+                            children: [
+                              TextSpan(
+                                text: item.username,
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              if (item.action.isNotEmpty) ...[
+                                const TextSpan(text: ' '),
+                                TextSpan(
+                                  text: item.action,
+                                  style: TextStyle(color: AppColors.textSecondary),
+                                ),
+                              ],
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          item.timeAgo,
+                          style: AppTextStyles.bodySmall.copyWith(fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 4. Right Utility Panel (Streak Tracker + Trending Companies)
+  // ===========================================================================
+  Widget _buildRightUtilityPanel(BuildContext context, UserModel? user) {
+    return Column(
+      children: [
+        _buildStreakTrackerCard(context, user),
+        const SizedBox(height: 16),
+        _buildTrendingCompaniesCard(context),
+      ],
+    );
+  }
+
+  Widget _buildStreakTrackerCard(BuildContext context, UserModel? user) {
+    final streakDays = user?.streak ?? 18;
+
+    return NeoCard(
+      padding: const EdgeInsets.all(16),
+      shadowOffset: const Offset(3, 3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Streak Tracker',
+            style: AppTextStyles.h3.copyWith(fontSize: 18),
+          ),
+          const SizedBox(height: 14),
+
+          // Flame & Streak Count Header
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: AppColors.orange,
+                  size: 28,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$streakDays Day Streak',
+                  style: AppTextStyles.h2.copyWith(fontSize: 20),
+                ),
+              ],
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+
+          // Month Selector Row: < December 2026 >
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              RichText(
-                text: TextSpan(
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
-                  children: [
-                    TextSpan(text: username, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    TextSpan(text: ' $action'),
-                  ],
-                ),
+              const Icon(Icons.chevron_left_rounded, size: 20, color: AppColors.textPrimary),
+              Text(
+                'December 2026',
+                style: AppTextStyles.button.copyWith(fontSize: 14),
               ),
-              Text(time, style: AppTextStyles.bodySmall.copyWith(fontSize: 10, color: AppColors.textMuted)),
+              const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textPrimary),
             ],
           ),
+          const SizedBox(height: 12),
+
+          // 7-Column Calendar Grid: S M T W T F S
+          Row(
+            children: const [
+              Expanded(child: _CalendarHeaderCell(day: 'S')),
+              Expanded(child: _CalendarHeaderCell(day: 'M')),
+              Expanded(child: _CalendarHeaderCell(day: 'T')),
+              Expanded(child: _CalendarHeaderCell(day: 'W')),
+              Expanded(child: _CalendarHeaderCell(day: 'T')),
+              Expanded(child: _CalendarHeaderCell(day: 'F')),
+              Expanded(child: _CalendarHeaderCell(day: 'S')),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Calendar Days Grid (5 rows of 7 days: Days 1 to 31 for Dec 2026 starting Tue)
+          _buildCalendarGrid(),
+          const SizedBox(height: 14),
+
+          // Centered Motivational Subtext
+          Center(
+            child: Text(
+              'Keep it up!',
+              style: AppTextStyles.button.copyWith(
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+
+          // Weekly Target Section
+          Text(
+            'Weekly Target',
+            style: AppTextStyles.h4.copyWith(fontSize: 14),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: const [
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '1', isCompleted: true))),
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '2', isCompleted: true))),
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '3', isCompleted: true))),
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '4', isCompleted: true))),
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '5', isCompleted: true))),
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '6', isCompleted: false))),
+              Expanded(child: Center(child: _WeeklyTargetCell(dayNum: '7', isCompleted: false))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCalendarGrid() {
+    // Dec 1 2026 is Tuesday -> Index 2 in S M T W T F S (0=Sun, 1=Mon, 2=Tue)
+    // Days 5, 6: Flame Icon
+    // Days 8, 9, 10, 11, 12: Checkmark Icon
+    final List<Widget> dayWidgets = [];
+
+    // Blank cells before Dec 1 (Sun, Mon)
+    dayWidgets.add(const SizedBox(width: 26, height: 26));
+    dayWidgets.add(const SizedBox(width: 26, height: 26));
+
+    for (int day = 1; day <= 31; day++) {
+      if (day == 5 || day == 6) {
+        dayWidgets.add(
+          Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: AppColors.orange,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AppColors.border, width: 1.2),
+            ),
+            child: const Icon(
+              Icons.local_fire_department_rounded,
+              color: Colors.white,
+              size: 14,
+            ),
+          ),
+        );
+      } else if (day >= 8 && day <= 12) {
+        dayWidgets.add(
+          Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: AppColors.orange,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AppColors.border, width: 1.2),
+            ),
+            child: const Icon(
+              Icons.check_rounded,
+              color: Colors.white,
+              size: 14,
+            ),
+          ),
+        );
+      } else {
+        dayWidgets.add(
+          SizedBox(
+            width: 26,
+            height: 26,
+            child: Center(
+              child: Text(
+                '$day',
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    // Build 5 rows of 7 items
+    final List<Widget> rows = [];
+    for (int i = 0; i < dayWidgets.length; i += 7) {
+      final chunk = dayWidgets.sublist(i, (i + 7 > dayWidgets.length) ? dayWidgets.length : i + 7);
+      while (chunk.length < 7) {
+        chunk.add(const SizedBox(width: 26, height: 26));
+      }
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: chunk.map((w) => Expanded(child: Center(child: w))).toList(),
+          ),
         ),
-      ],
+      );
+    }
+
+    return Column(children: rows);
+  }
+
+  Widget _buildTrendingCompaniesCard(BuildContext context) {
+    final companies = MockData.trendingCompanies;
+
+    return NeoCard(
+      padding: const EdgeInsets.all(16),
+      shadowOffset: const Offset(3, 3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Trending Companies',
+                  style: AppTextStyles.h3.copyWith(fontSize: 17),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F4EE),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: AppColors.border, width: 1),
+                    ),
+                    child: const Icon(Icons.chevron_left_rounded, size: 16),
+                  ),
+                  const SizedBox(width: 4),
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F4EE),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: AppColors.border, width: 1),
+                    ),
+                    child: const Icon(Icons.chevron_right_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Search Bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F4EE),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.border, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.search_rounded, size: 18, color: AppColors.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Search for a company...',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Subtitle
+          Text(
+            'Trending in interviews this week.',
+            style: AppTextStyles.bodySmall.copyWith(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Companies List
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: companies.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final comp = companies[index];
+              return Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: comp.logoBgColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.border,
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        comp.logoLetter,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          comp.name,
+                          style: AppTextStyles.button.copyWith(fontSize: 13),
+                        ),
+                        Text(
+                          comp.questionCount,
+                          style: AppTextStyles.bodySmall.copyWith(fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.north_east_rounded,
+                        size: 14,
+                        color: AppColors.orange,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        comp.trendCount,
+                        style: AppTextStyles.button.copyWith(
+                          fontSize: 13,
+                          color: AppColors.orange,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _CheckeredFlagPainter extends CustomPainter {
+// Private helper classes
+class _ActivityItem {
+  final String avatarLetter;
+  final Color avatarBgColor;
+  final String username;
+  final String action;
+  final String timeAgo;
+
+  const _ActivityItem({
+    required this.avatarLetter,
+    required this.avatarBgColor,
+    required this.username,
+    required this.action,
+    required this.timeAgo,
+  });
+}
+
+class _CalendarHeaderCell extends StatelessWidget {
+  final String day;
+  const _CalendarHeaderCell({required this.day});
+
   @override
-  void paint(Canvas canvas, Size size) {
-    const int cols = 4;
-    const int rows = 6;
-    final double cellW = size.width / cols;
-    final double cellH = size.height / rows;
-
-    final paintBlack = Paint()..color = AppColors.border;
-    final paintYellow = Paint()..color = AppColors.yellow;
-
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        final rect = Rect.fromLTWH(c * cellW, r * cellH, cellW, cellH);
-        canvas.drawRect(rect, (r + c) % 2 == 0 ? paintBlack : paintYellow);
-      }
-    }
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 26,
+      child: Center(
+        child: Text(
+          day,
+          style: AppTextStyles.bodySmall.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
   }
+}
+
+class _WeeklyTargetCell extends StatelessWidget {
+  final String dayNum;
+  final bool isCompleted;
+
+  const _WeeklyTargetCell({
+    required this.dayNum,
+    required this.isCompleted,
+  });
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context) {
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        color: isCompleted ? AppColors.teal : const Color(0xFFE8E8E2),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: AppColors.border,
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child: isCompleted
+            ? const Icon(
+                Icons.check_rounded,
+                color: AppColors.textPrimary,
+                size: 15,
+              )
+            : Text(
+                dayNum,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+      ),
+    );
+  }
 }
