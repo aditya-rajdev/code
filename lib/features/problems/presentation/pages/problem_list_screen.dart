@@ -24,17 +24,22 @@ class ProblemListScreen extends ConsumerWidget {
 
     // Sync URL category query parameter
     final categoryParam = GoRouterState.of(context).uri.queryParameters['category'];
-    if (categoryParam != null && categoryParam != filter.category) {
+    if (categoryParam != filter.category) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         filterNotifier.setCategory(categoryParam);
       });
     }
 
+    final activeCategory = categoryParam ?? filter.category;
+    final currentProblemsRoute = (activeCategory != null && activeCategory.isNotEmpty)
+        ? '${RouteNames.problems}?category=$activeCategory'
+        : RouteNames.problems;
+
     return AppLayout(
-      title: filter.category != null && filter.category!.isNotEmpty
-          ? 'Practice Problems (${filter.category})'
+      title: activeCategory != null && activeCategory.isNotEmpty
+          ? 'Practice Problems ($activeCategory)'
           : 'Practice Problems',
-      currentRoute: RouteNames.problems,
+      currentRoute: currentProblemsRoute,
       topbarActions: [
         NeoButton(
           text: '+ Create Problem',
@@ -115,7 +120,10 @@ class ProblemListScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 6),
                       InkWell(
-                        onTap: () => filterNotifier.setCategory(null),
+                        onTap: () {
+                          filterNotifier.setCategory(null);
+                          context.go(RouteNames.problems);
+                        },
                         borderRadius: BorderRadius.circular(999),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

@@ -84,7 +84,8 @@ class NeoBadge extends StatelessWidget {
             style: AppTextStyles.badge.copyWith(
               color: textColor,
               fontSize: 11,
-              height: 1.2,
+              height: 1.25,
+              leadingDistribution: TextLeadingDistribution.even,
             ),
           ),
         ],

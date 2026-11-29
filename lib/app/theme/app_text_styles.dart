@@ -9,27 +9,31 @@ class AppTextStyles {
     fontWeight: FontWeight.w800,
     color: AppColors.textPrimary,
     letterSpacing: -0.5,
-  );
+    height: 1.25,
+  ).copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   static TextStyle h2 = GoogleFonts.spaceGrotesk(
     fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.4,
-  );
+    height: 1.25,
+  ).copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   static TextStyle h3 = GoogleFonts.spaceGrotesk(
     fontSize: 20,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.3,
-  );
+    height: 1.25,
+  ).copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   static TextStyle h4 = GoogleFonts.spaceGrotesk(
     fontSize: 16,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-  );
+    height: 1.25,
+  ).copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   // Body
   static TextStyle bodyLarge = GoogleFonts.plusJakartaSans(
@@ -55,13 +59,15 @@ class AppTextStyles {
     fontSize: 14,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.2,
-  );
+    height: 1.25,
+  ).copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   static TextStyle badge = GoogleFonts.spaceGrotesk(
     fontSize: 12,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.1,
-  );
+    height: 1.25,
+  ).copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   // Code
   static TextStyle code = GoogleFonts.jetBrainsMono(

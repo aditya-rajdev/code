@@ -161,7 +161,8 @@ class _NeoButtonState extends State<NeoButton> {
                 widget.text,
                 style: (widget.textStyle ?? AppTextStyles.button).copyWith(
                   color: textColor,
-                  height: 1.2,
+                  height: 1.25,
+                  leadingDistribution: TextLeadingDistribution.even,
                 ),
               ),
               if (widget.trailingIcon != null && !widget.isLoading) ...[

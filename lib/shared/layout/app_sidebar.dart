@@ -17,6 +17,31 @@ class AppSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Determine active URI, path, and category
+    Uri? goRouterUri;
+    try {
+      goRouterUri = GoRouterState.of(context).uri;
+    } catch (_) {
+      goRouterUri = null;
+    }
+
+    final parsedRouteUri = Uri.tryParse(currentRoute);
+    final activeUri = goRouterUri ?? parsedRouteUri;
+    final activePath = activeUri?.path ?? parsedRouteUri?.path ?? currentRoute;
+    final isProblemsPath = activePath == RouteNames.problems;
+
+    final categoryParam = activeUri?.queryParameters['category'] ??
+        parsedRouteUri?.queryParameters['category'];
+
+    final activeCategory = (categoryParam != null && categoryParam.isNotEmpty)
+        ? categoryParam
+        : (isProblemsPath ? 'DSA' : null);
+
+    bool isPracticeActive(String track) {
+      if (!isProblemsPath || activeCategory == null) return false;
+      return activeCategory.toUpperCase() == track.toUpperCase();
+    }
+
     return Container(
       width: isCompact ? 76 : 220,
       decoration: BoxDecoration(
@@ -56,7 +81,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.home_rounded,
                   label: 'Home',
                   route: RouteNames.dashboard,
-                  isActive: currentRoute == RouteNames.dashboard,
+                  isActive: activePath == RouteNames.dashboard,
                   accentColor: AppColors.yellow,
                 ),
                 _buildNavItem(
@@ -64,8 +89,8 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.emoji_events_rounded,
                   label: 'Contest',
                   route: RouteNames.contests,
-                  isActive: currentRoute.startsWith(RouteNames.contests) ||
-                      currentRoute == RouteNames.createContest,
+                  isActive: activePath.startsWith(RouteNames.contests) ||
+                      activePath == RouteNames.createContest,
                   accentColor: AppColors.yellow,
                 ),
                 _buildNavItem(
@@ -73,7 +98,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.sports_kabaddi_rounded,
                   label: '1v1',
                   route: RouteNames.duel1v1,
-                  isActive: currentRoute == RouteNames.duel1v1,
+                  isActive: activePath == RouteNames.duel1v1,
                   accentColor: AppColors.orange,
                 ),
                 _buildNavItem(
@@ -81,7 +106,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.group_work_rounded,
                   label: '2v2 Squad',
                   route: RouteNames.squad2v2,
-                  isActive: currentRoute == RouteNames.squad2v2,
+                  isActive: activePath == RouteNames.squad2v2,
                   accentColor: AppColors.orange,
                 ),
                 _buildNavItem(
@@ -89,7 +114,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.groups_rounded,
                   label: 'Group Room',
                   route: RouteNames.groupComp,
-                  isActive: currentRoute == RouteNames.groupComp,
+                  isActive: activePath == RouteNames.groupComp,
                   accentColor: AppColors.orange,
                 ),
                 _buildNavItem(
@@ -97,7 +122,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.school_rounded,
                   label: 'College Hub',
                   route: RouteNames.college,
-                  isActive: currentRoute == RouteNames.college,
+                  isActive: activePath == RouteNames.college,
                   accentColor: AppColors.teal,
                 ),
 
@@ -126,8 +151,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.account_tree_rounded,
                   label: 'DSA',
                   route: '${RouteNames.problems}?category=DSA',
-                  isActive: currentRoute.contains('category=DSA') ||
-                      (currentRoute == RouteNames.problems && !currentRoute.contains('category=')),
+                  isActive: isPracticeActive('DSA'),
                   accentColor: AppColors.yellow,
                 ),
                 _buildNavItem(
@@ -135,7 +159,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.storage_rounded,
                   label: 'SQL',
                   route: '${RouteNames.problems}?category=SQL',
-                  isActive: currentRoute.contains('category=SQL'),
+                  isActive: isPracticeActive('SQL'),
                   accentColor: AppColors.yellow,
                 ),
                 _buildNavItem(
@@ -143,7 +167,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.api_rounded,
                   label: 'API',
                   route: '${RouteNames.problems}?category=API',
-                  isActive: currentRoute.contains('category=API'),
+                  isActive: isPracticeActive('API'),
                   accentColor: AppColors.yellow,
                 ),
                 _buildNavItem(
@@ -151,7 +175,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.view_in_ar_rounded,
                   label: 'OOP',
                   route: '${RouteNames.problems}?category=OOP',
-                  isActive: currentRoute.contains('category=OOP'),
+                  isActive: isPracticeActive('OOP'),
                   accentColor: AppColors.yellow,
                 ),
 
@@ -160,7 +184,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.bar_chart_rounded,
                   label: 'Ranking',
                   route: RouteNames.leaderboard,
-                  isActive: currentRoute == RouteNames.leaderboard,
+                  isActive: activePath == RouteNames.leaderboard,
                   accentColor: AppColors.yellow,
                 ),
                 _buildNavItem(
@@ -168,7 +192,7 @@ class AppSidebar extends StatelessWidget {
                   icon: Icons.people_alt_rounded,
                   label: 'Friend',
                   route: RouteNames.friends,
-                  isActive: currentRoute == RouteNames.friends,
+                  isActive: activePath == RouteNames.friends,
                   accentColor: AppColors.yellow,
                 ),
               ],

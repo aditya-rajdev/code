@@ -491,11 +491,21 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   Text(
                     title,
-                    style: AppTextStyles.h4.copyWith(fontSize: 14),
+                    style: AppTextStyles.h4.copyWith(
+                      fontSize: 14,
+                      height: 1.25,
+                      leadingDistribution: TextLeadingDistribution.even,
+                    ),
+                    strutStyle: const StrutStyle(
+                      forceStrutHeight: true,
+                      height: 1.25,
+                      fontSize: 14,
+                    ),
                   ),
                   NeoBadge(
                     text: badgeText,
                     backgroundColor: AppColors.yellow,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   ),
                 ],
               ),
@@ -514,7 +524,7 @@ class DashboardScreen extends ConsumerWidget {
         NeoButton(
           text: buttonText,
           variant: NeoButtonVariant.primary,
-          height: 40,
+          height: 42,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           onPressed: onPressed,
         ),
@@ -523,7 +533,7 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildFriendActivityCard(BuildContext context, WidgetRef ref) {
-    final friends = ref.watch(friendsProvider);
+    ref.watch(friendsProvider);
 
     final activities = [
       _ActivityItem(
