@@ -1,46 +1,147 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="CodeArena — World-class competitive coding platform. Real-time 1v1 duels, 2v2 battles, and collegiate coding championships.">
+  <meta name="theme-color" content="#FFD93D">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="untitled2">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CodeArena">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>untitled2</title>
+  <title>CodeArena — Think. Code. Compete. Win Together.</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      background-color: #FAFAF5;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #loading-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #FAFAF5;
+      z-index: 999999;
+      transition: opacity 0.3s ease-out;
+    }
+
+    .neo-loader-box {
+      background-color: #FFFFFF;
+      border: 3px solid #171717;
+      border-radius: 14px;
+      box-shadow: 5px 5px 0px #171717;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 300px;
+    }
+
+    .neo-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .neo-logo-icon {
+      background-color: #FFD93D;
+      border: 2px solid #171717;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 900;
+      font-size: 18px;
+      color: #171717;
+    }
+
+    .neo-logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      color: #171717;
+      letter-spacing: -0.5px;
+    }
+
+    .neo-progress-bar {
+      width: 180px;
+      height: 10px;
+      background-color: #F0F0EB;
+      border: 2px solid #171717;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      position: relative;
+    }
+
+    .neo-progress-fill {
+      width: 50%;
+      height: 100%;
+      background-color: #8B4DFF;
+      animation: pulse-indeterminate 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse-indeterminate {
+      0% {
+        transform: translateX(-100%);
+      }
+      50% {
+        transform: translateX(100%);
+      }
+      100% {
+        transform: translateX(250%);
+      }
+    }
+
+    .neo-loading-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #666666;
+      margin-top: 12px;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="loading-container">
+    <div class="neo-loader-box">
+      <div class="neo-logo">
+        <div class="neo-logo-icon">&lt;/&gt;</div>
+        <div class="neo-logo-text">CodeArena</div>
+      </div>
+      <div class="neo-progress-bar">
+        <div class="neo-progress-fill"></div>
+      </div>
+      <div class="neo-loading-text">Loading Competition Arena...</div>
+    </div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      const loader = document.getElementById('loading-container');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 300);
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

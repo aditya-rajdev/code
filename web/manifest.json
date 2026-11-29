@@ -1,12 +1,12 @@
 {
-    "name": "untitled2",
-    "short_name": "untitled2",
+    "name": "CodeArena — Competitive Programming Platform",
+    "short_name": "CodeArena",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FAFAF5",
+    "theme_color": "#FFD93D",
+    "description": "Think. Code. Compete. Win Together. Real-time 1v1 duels, 2v2 battles, and collegiate coding championships.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

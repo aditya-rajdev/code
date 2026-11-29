@@ -1,0 +1,19 @@
+{
+  "name": "codearena",
+  "version": "1.0.0",
+  "description": "CodeArena — Modern Competitive Programming Platform Frontend",
+  "scripts": {
+    "build": "bash vercel-build.sh",
+    "flutter:build": "flutter build web --release",
+    "test": "flutter test"
+  },
+  "keywords": [
+    "flutter",
+    "flutter-web",
+    "competitive-programming",
+    "codearena",
+    "vercel"
+  ],
+  "author": "CodeArena",
+  "license": "MIT"
+}
