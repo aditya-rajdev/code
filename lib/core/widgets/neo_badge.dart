@@ -21,7 +21,7 @@ class NeoBadge extends StatelessWidget {
     this.borderColor = AppColors.border,
     this.icon,
     this.borderRadius = AppDimensions.radiusPill,
-    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     this.hasShadow = false,
   });
 
@@ -84,6 +84,7 @@ class NeoBadge extends StatelessWidget {
             style: AppTextStyles.badge.copyWith(
               color: textColor,
               fontSize: 11,
+              height: 1.2,
             ),
           ),
         ],

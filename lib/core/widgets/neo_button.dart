@@ -40,11 +40,11 @@ class NeoButton extends StatefulWidget {
     this.isLoading = false,
     this.isFullWidth = false,
     this.width,
-    this.height = 44.0,
+    this.height = 42.0,
     this.borderRadius = AppDimensions.radiusMedium,
     this.customColor,
     this.customTextColor,
-    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
     this.textStyle,
   });
 
@@ -161,6 +161,7 @@ class _NeoButtonState extends State<NeoButton> {
                 widget.text,
                 style: (widget.textStyle ?? AppTextStyles.button).copyWith(
                   color: textColor,
+                  height: 1.2,
                 ),
               ),
               if (widget.trailingIcon != null && !widget.isLoading) ...[

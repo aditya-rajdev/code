@@ -159,11 +159,11 @@ class DashboardScreen extends ConsumerWidget {
       borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       child: NeoCard(
         backgroundColor: backgroundColor,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         shadowOffset: const Offset(3, 3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(6),
@@ -183,6 +183,7 @@ class DashboardScreen extends ConsumerWidget {
               style: AppTextStyles.h3.copyWith(
                 fontSize: 16,
                 color: textColor,
+                height: 1.2,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -193,6 +194,7 @@ class DashboardScreen extends ConsumerWidget {
               style: AppTextStyles.bodySmall.copyWith(
                 fontSize: 11,
                 color: textColor.withValues(alpha: 0.8),
+                height: 1.2,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -512,7 +514,8 @@ class DashboardScreen extends ConsumerWidget {
         NeoButton(
           text: buttonText,
           variant: NeoButtonVariant.primary,
-          height: 36,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           onPressed: onPressed,
         ),
       ],
