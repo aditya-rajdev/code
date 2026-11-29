@@ -119,14 +119,6 @@ class AppSidebar extends StatelessWidget {
                 ),
                 _buildNavItem(
                   context,
-                  icon: Icons.calendar_month_rounded,
-                  label: 'Calendar',
-                  route: RouteNames.calendar,
-                  isActive: currentRoute == RouteNames.calendar,
-                  accentColor: AppColors.yellow,
-                ),
-                _buildNavItem(
-                  context,
                   icon: Icons.school_rounded,
                   label: 'College Hub',
                   route: RouteNames.college,
