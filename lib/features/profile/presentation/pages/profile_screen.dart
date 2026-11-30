@@ -35,88 +35,100 @@ class ProfileScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Top Bio Card
-            NeoCard(
-              padding: const EdgeInsets.all(24),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isMobile = constraints.maxWidth < 620;
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isMobile = constraints.maxWidth < 620;
 
-                  final avatarAndInfo = Row(
-                    children: [
-                      Container(
-                        width: 72,
-                        height: 72,
-                        decoration: BoxDecoration(
-                          color: AppColors.purple,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.border, width: 2.5),
-                          boxShadow: const [
-                            BoxShadow(color: AppColors.shadow, offset: Offset(3, 3), blurRadius: 0),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text(
-                            user?.avatarLetter ?? 'A',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                            ),
+                final avatarAndInfo = Row(
+                  children: [
+                    Container(
+                      width: isMobile ? 56 : 72,
+                      height: isMobile ? 56 : 72,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.border, width: 2.5),
+                        boxShadow: const [
+                          BoxShadow(color: AppColors.shadow, offset: Offset(3, 3), blurRadius: 0),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          user?.avatarLetter ?? 'A',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: isMobile ? 24 : 32,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    SizedBox(width: isMobile ? 12 : 18),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.fullName ?? 'Aditya Raj',
+                            style: AppTextStyles.h2.copyWith(fontSize: isMobile ? 18 : 22),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            '@${user?.username ?? "AdityaRaj"}',
+                            style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Icon(Icons.school_rounded, size: 16, color: AppColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  '${user?.college ?? "IIT Delhi"} • Sem ${user?.semester ?? 5}',
+                                  style: AppTextStyles.bodySmall,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+
+                final statsRow = Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildStatBox('Rating', '${user?.rating ?? 1247}', AppColors.yellow),
+                    const SizedBox(width: 12),
+                    _buildStatBox('Global', user?.globalRank ?? 'Top 5%', AppColors.blue),
+                    const SizedBox(width: 12),
+                    _buildStatBox('Streak', '${user?.streak ?? 14} 🔥', AppColors.orange),
+                  ],
+                );
+
+                return NeoCard(
+                  padding: EdgeInsets.all(isMobile ? 14 : 24),
+                  child: isMobile
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(user?.fullName ?? 'Aditya Raj', style: AppTextStyles.h2),
-                            Text('@${user?.username ?? "AdityaRaj"}', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary)),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                const Icon(Icons.school_rounded, size: 16, color: AppColors.textSecondary),
-                                const SizedBox(width: 4),
-                                Text('${user?.college ?? "IIT Delhi"} • Sem ${user?.semester ?? 5}', style: AppTextStyles.bodySmall),
-                              ],
-                            ),
+                            avatarAndInfo,
+                            const SizedBox(height: 16),
+                            SingleChildScrollView(scrollDirection: Axis.horizontal, child: statsRow),
+                          ],
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(child: avatarAndInfo),
+                            statsRow,
                           ],
                         ),
-                      ),
-                    ],
-                  );
-
-                  final statsRow = Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildStatBox('Rating', '${user?.rating ?? 1247}', AppColors.yellow),
-                      const SizedBox(width: 12),
-                      _buildStatBox('Global', user?.globalRank ?? 'Top 5%', AppColors.blue),
-                      const SizedBox(width: 12),
-                      _buildStatBox('Streak', '${user?.streak ?? 14} 🔥', AppColors.orange),
-                    ],
-                  );
-
-                  if (isMobile) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        avatarAndInfo,
-                        const SizedBox(height: 16),
-                        SingleChildScrollView(scrollDirection: Axis.horizontal, child: statsRow),
-                      ],
-                    );
-                  }
-
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(child: avatarAndInfo),
-                      statsRow,
-                    ],
-                  );
-                },
-              ),
+                );
+              },
             ),
             const SizedBox(height: 16),
 
@@ -218,13 +230,26 @@ class ProfileScreen extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: AppTextStyles.h4.copyWith(fontSize: 14)),
-            Text(result, style: AppTextStyles.bodySmall),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppTextStyles.h4.copyWith(fontSize: 14),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                result,
+                style: AppTextStyles.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
+        const SizedBox(width: 10),
         NeoBadge(
           text: reward,
           backgroundColor: rewardColor,

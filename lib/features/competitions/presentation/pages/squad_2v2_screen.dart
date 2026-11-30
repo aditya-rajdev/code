@@ -33,6 +33,7 @@ class Squad2v2Screen extends ConsumerWidget {
             border: Border.all(color: AppColors.border, width: 1.5),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.timer_outlined, size: 16),
               const SizedBox(width: 4),
@@ -47,43 +48,60 @@ class Squad2v2Screen extends ConsumerWidget {
           children: [
             // Team Comparison Header
             NeoCard(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  // Team A Card
-                  Expanded(
-                    child: _buildTeamBanner(
-                      team: squad.teamA,
-                      color: AppColors.yellow,
-                      isLeading: squad.teamA.totalScore >= squad.teamB.totalScore,
-                    ),
-                  ),
+              padding: const EdgeInsets.all(16),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
 
-                  // VS Pill
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: AppColors.border,
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                      ),
-                      child: const Text(
-                        'VS',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20),
-                      ),
-                    ),
-                  ),
+                  final teamABanner = _buildTeamBanner(
+                    team: squad.teamA,
+                    color: AppColors.yellow,
+                    isLeading: squad.teamA.totalScore >= squad.teamB.totalScore,
+                  );
 
-                  // Team B Card
-                  Expanded(
-                    child: _buildTeamBanner(
-                      team: squad.teamB,
-                      color: AppColors.purple,
-                      isLeading: squad.teamB.totalScore > squad.teamA.totalScore,
+                  final teamBBanner = _buildTeamBanner(
+                    team: squad.teamB,
+                    color: AppColors.purple,
+                    isLeading: squad.teamB.totalScore > squad.teamA.totalScore,
+                  );
+
+                  final vsPill = Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                     ),
-                  ),
-                ],
+                    child: const Text(
+                      'VS',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+                    ),
+                  );
+
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        teamABanner,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Center(child: vsPill),
+                        ),
+                        teamBBanner,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: teamABanner),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: vsPill,
+                      ),
+                      Expanded(child: teamBBanner),
+                    ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
@@ -92,41 +110,90 @@ class Squad2v2Screen extends ConsumerWidget {
             NeoCard(
               padding: const EdgeInsets.all(16),
               backgroundColor: const Color(0xFFF6F6EE),
-              child: Row(
-                children: [
-                  const Icon(Icons.code_rounded, size: 24, color: AppColors.purple),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Squad Objective: Solve 2 Distributed Problems', style: AppTextStyles.h4),
-                        Text(
-                          'Teammates collaborate in parallel. Total team points determine the victorious squad.',
-                          style: AppTextStyles.bodySmall,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
+
+                  final objectiveInfo = Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.code_rounded, size: 24, color: AppColors.purple),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Squad Objective: Solve 2 Distributed Problems', style: AppTextStyles.h4),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Teammates collaborate in parallel. Total team points determine the victorious squad.',
+                              style: AppTextStyles.bodySmall,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                  NeoButton(
+                      ),
+                    ],
+                  );
+
+                  final jumpBtn = NeoButton(
                     text: 'Jump into Editor →',
                     variant: NeoButtonVariant.primary,
                     height: 40,
+                    isFullWidth: isMobile,
                     onPressed: () => context.go(RouteNames.ide),
-                  ),
-                ],
+                  );
+
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        objectiveInfo,
+                        const SizedBox(height: 12),
+                        jumpBtn,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: objectiveInfo),
+                      const SizedBox(width: 16),
+                      jumpBtn,
+                    ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
 
             // Individual Submissions and Player Breakdowns
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _buildTeamRoster(squad.teamA, AppColors.yellow)),
-                const SizedBox(width: 16),
-                Expanded(child: _buildTeamRoster(squad.teamB, AppColors.purple)),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isMobile = constraints.maxWidth < 680;
+
+                final rosterA = _buildTeamRoster(squad.teamA, AppColors.yellow);
+                final rosterB = _buildTeamRoster(squad.teamB, AppColors.purple);
+
+                if (isMobile) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      rosterA,
+                      const SizedBox(height: 14),
+                      rosterB,
+                    ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: rosterA),
+                    const SizedBox(width: 16),
+                    Expanded(child: rosterB),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -140,7 +207,7 @@ class Squad2v2Screen extends ConsumerWidget {
     required bool isLeading,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
@@ -148,8 +215,11 @@ class Squad2v2Screen extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 4,
             children: [
               Text(team.tag, style: AppTextStyles.button.copyWith(color: AppColors.textSecondary, fontSize: 11)),
               if (isLeading)
@@ -157,9 +227,15 @@ class Squad2v2Screen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(team.teamName, style: AppTextStyles.h2.copyWith(fontSize: 20)),
+          Text(
+            team.teamName,
+            style: AppTextStyles.h2.copyWith(fontSize: 18),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 4),
-          Text('${team.totalScore} Pts', style: AppTextStyles.h1.copyWith(fontSize: 28, color: AppColors.purple)),
+          Text('${team.totalScore} Pts', style: AppTextStyles.h1.copyWith(fontSize: 26, color: AppColors.purple)),
         ],
       ),
     );
@@ -179,7 +255,13 @@ class Squad2v2Screen extends ConsumerWidget {
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               const SizedBox(width: 8),
-              Text('${team.teamName} Lineup', style: AppTextStyles.h3.copyWith(fontSize: 16)),
+              Expanded(
+                child: Text(
+                  '${team.teamName} Lineup',
+                  style: AppTextStyles.h3.copyWith(fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),

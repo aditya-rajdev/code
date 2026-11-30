@@ -164,33 +164,76 @@ class _CreateContestScreenState extends ConsumerState<CreateContestScreen> {
                   // Visibility matching reference image (College Only, Public, Invite)
                   Text('Visibility', style: AppTextStyles.h4.copyWith(fontSize: 13)),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _buildPillOption(
-                        label: 'College Only',
-                        icon: Icons.school_rounded,
-                        isSelected: _selectedVisibilityIndex == 0,
-                        onTap: () => setState(() => _selectedVisibilityIndex = 0),
-                        activeColor: AppColors.teal,
-                      ),
-                      const SizedBox(width: 10),
-                      _buildPillOption(
-                        label: 'Public',
-                        icon: Icons.public_rounded,
-                        isSelected: _selectedVisibilityIndex == 1,
-                        onTap: () => setState(() => _selectedVisibilityIndex = 1),
-                        activeColor: AppColors.yellow,
-                      ),
-                      const SizedBox(width: 10),
-                      _buildPillOption(
-                        label: 'Invite',
-                        icon: Icons.mail_rounded,
-                        isSelected: _selectedVisibilityIndex == 2,
-                        onTap: () => setState(() => _selectedVisibilityIndex = 2),
-                        activeColor: AppColors.orange,
-                        activeTextColor: Colors.white,
-                      ),
-                    ],
+                  LayoutBuilder(
+                    builder: (context, visConstraints) {
+                      final isNarrow = visConstraints.maxWidth < 380;
+                      if (isNarrow) {
+                        return Column(
+                          children: [
+                            Row(
+                              children: [
+                                _buildPillOption(
+                                  label: 'College Only',
+                                  icon: Icons.school_rounded,
+                                  isSelected: _selectedVisibilityIndex == 0,
+                                  onTap: () => setState(() => _selectedVisibilityIndex = 0),
+                                  activeColor: AppColors.teal,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                _buildPillOption(
+                                  label: 'Public',
+                                  icon: Icons.public_rounded,
+                                  isSelected: _selectedVisibilityIndex == 1,
+                                  onTap: () => setState(() => _selectedVisibilityIndex = 1),
+                                  activeColor: AppColors.yellow,
+                                ),
+                                const SizedBox(width: 8),
+                                _buildPillOption(
+                                  label: 'Invite',
+                                  icon: Icons.mail_rounded,
+                                  isSelected: _selectedVisibilityIndex == 2,
+                                  onTap: () => setState(() => _selectedVisibilityIndex = 2),
+                                  activeColor: AppColors.orange,
+                                  activeTextColor: Colors.white,
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          _buildPillOption(
+                            label: 'College Only',
+                            icon: Icons.school_rounded,
+                            isSelected: _selectedVisibilityIndex == 0,
+                            onTap: () => setState(() => _selectedVisibilityIndex = 0),
+                            activeColor: AppColors.teal,
+                          ),
+                          const SizedBox(width: 10),
+                          _buildPillOption(
+                            label: 'Public',
+                            icon: Icons.public_rounded,
+                            isSelected: _selectedVisibilityIndex == 1,
+                            onTap: () => setState(() => _selectedVisibilityIndex = 1),
+                            activeColor: AppColors.yellow,
+                          ),
+                          const SizedBox(width: 10),
+                          _buildPillOption(
+                            label: 'Invite',
+                            icon: Icons.mail_rounded,
+                            isSelected: _selectedVisibilityIndex == 2,
+                            onTap: () => setState(() => _selectedVisibilityIndex = 2),
+                            activeColor: AppColors.orange,
+                            activeTextColor: Colors.white,
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 18),
 
@@ -220,92 +263,110 @@ class _CreateContestScreenState extends ConsumerState<CreateContestScreen> {
                   const SizedBox(height: 18),
 
                   // Question Count, Difficulty & Duration Row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Question Count', style: AppTextStyles.h4.copyWith(fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                                border: Border.all(color: AppColors.border, width: 2),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<int>(
-                                  value: _questionCount,
-                                  isExpanded: true,
-                                  items: [1, 2, 3, 5, 10, 20].map((c) {
-                                    return DropdownMenuItem(value: c, child: Text('$c Questions'));
-                                  }).toList(),
-                                  onChanged: (v) => setState(() => _questionCount = v ?? 3),
-                                ),
+                  LayoutBuilder(
+                    builder: (context, dropConstraints) {
+                      final isNarrow = dropConstraints.maxWidth < 460;
+
+                      final countCol = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Question Count', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                              border: Border.all(color: AppColors.border, width: 2),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<int>(
+                                value: _questionCount,
+                                isExpanded: true,
+                                items: [1, 2, 3, 5, 10, 20].map((c) {
+                                  return DropdownMenuItem(value: c, child: Text('$c Questions'));
+                                }).toList(),
+                                onChanged: (v) => setState(() => _questionCount = v ?? 3),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Difficulty', style: AppTextStyles.h4.copyWith(fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                                border: Border.all(color: AppColors.border, width: 2),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  value: _difficulty,
-                                  isExpanded: true,
-                                  items: ['Easy', 'Medium', 'Hard', 'Mixed'].map((d) {
-                                    return DropdownMenuItem(value: d, child: Text(d));
-                                  }).toList(),
-                                  onChanged: (v) => setState(() => _difficulty = v ?? 'Medium'),
-                                ),
+                          ),
+                        ],
+                      );
+
+                      final diffCol = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Difficulty', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                              border: Border.all(color: AppColors.border, width: 2),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: _difficulty,
+                                isExpanded: true,
+                                items: ['Easy', 'Medium', 'Hard', 'Mixed'].map((d) {
+                                  return DropdownMenuItem(value: d, child: Text(d));
+                                }).toList(),
+                                onChanged: (v) => setState(() => _difficulty = v ?? 'Medium'),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Duration', style: AppTextStyles.h4.copyWith(fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                                border: Border.all(color: AppColors.border, width: 2),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<int>(
-                                  value: _durationMinutes,
-                                  isExpanded: true,
-                                  items: [15, 30, 45, 60, 90, 120, 180].map((d) {
-                                    return DropdownMenuItem(value: d, child: Text('$d Min'));
-                                  }).toList(),
-                                  onChanged: (v) => setState(() => _durationMinutes = v ?? 60),
-                                ),
+                          ),
+                        ],
+                      );
+
+                      final durCol = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Duration', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                              border: Border.all(color: AppColors.border, width: 2),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<int>(
+                                value: _durationMinutes,
+                                isExpanded: true,
+                                items: [15, 30, 45, 60, 90, 120, 180].map((d) {
+                                  return DropdownMenuItem(value: d, child: Text('$d Min'));
+                                }).toList(),
+                                onChanged: (v) => setState(() => _durationMinutes = v ?? 60),
                               ),
                             ),
+                          ),
+                        ],
+                      );
+
+                      if (isNarrow) {
+                        return Column(
+                          children: [
+                            countCol,
+                            const SizedBox(height: 12),
+                            diffCol,
+                            const SizedBox(height: 12),
+                            durCol,
                           ],
-                        ),
-                      ),
-                    ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: countCol),
+                          const SizedBox(width: 12),
+                          Expanded(child: diffCol),
+                          const SizedBox(width: 12),
+                          Expanded(child: durCol),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 18),
 
@@ -410,6 +471,7 @@ class _CreateContestScreenState extends ConsumerState<CreateContestScreen> {
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
                 Icon(
@@ -419,11 +481,15 @@ class _CreateContestScreenState extends ConsumerState<CreateContestScreen> {
                 ),
                 const SizedBox(width: 4),
               ],
-              Text(
-                label,
-                style: AppTextStyles.button.copyWith(
-                  fontSize: 12,
-                  color: isSelected ? activeTextColor : AppColors.textSecondary,
+              Flexible(
+                child: Text(
+                  label,
+                  style: AppTextStyles.button.copyWith(
+                    fontSize: 12,
+                    color: isSelected ? activeTextColor : AppColors.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

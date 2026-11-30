@@ -157,12 +157,16 @@ class _NeoButtonState extends State<NeoButton> {
                 widget.icon!,
                 const SizedBox(width: 8),
               ],
-              Text(
-                widget.text,
-                style: (widget.textStyle ?? AppTextStyles.button).copyWith(
-                  color: textColor,
-                  height: 1.25,
-                  leadingDistribution: TextLeadingDistribution.even,
+              Flexible(
+                child: Text(
+                  widget.text,
+                  style: (widget.textStyle ?? AppTextStyles.button).copyWith(
+                    color: textColor,
+                    height: 1.25,
+                    leadingDistribution: TextLeadingDistribution.even,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
                 ),
               ),
               if (widget.trailingIcon != null && !widget.isLoading) ...[

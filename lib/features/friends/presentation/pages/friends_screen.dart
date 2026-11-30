@@ -143,28 +143,59 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         children: [
           NeoCard(
             padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: NeoTextField(
-                    controller: _searchController,
-                    hintText: 'Search friends by unique username or name...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    onChanged: (val) => setState(() => _searchQuery = val),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                NeoButton(
-                  text: '+ Add Friend',
-                  variant: NeoButtonVariant.primary,
-                  height: 44,
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Enter username to send friend request.')),
-                    );
-                  },
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isNarrow = constraints.maxWidth < 450;
+                if (isNarrow) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      NeoTextField(
+                        controller: _searchController,
+                        hintText: 'Search friends by unique username or name...',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        onChanged: (val) => setState(() => _searchQuery = val),
+                      ),
+                      const SizedBox(height: 10),
+                      NeoButton(
+                        text: '+ Add Friend',
+                        variant: NeoButtonVariant.primary,
+                        height: 40,
+                        isFullWidth: true,
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Enter username to send friend request.')),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: NeoTextField(
+                        controller: _searchController,
+                        hintText: 'Search friends by unique username or name...',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        onChanged: (val) => setState(() => _searchQuery = val),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    NeoButton(
+                      text: '+ Add Friend',
+                      variant: NeoButtonVariant.primary,
+                      height: 44,
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Enter username to send friend request.')),
+                        );
+                      },
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 14),
@@ -177,10 +208,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: NeoCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                    child: Row(
-                      children: [
-                        Stack(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isMobileCard = constraints.maxWidth < 520;
+
+                        final avatarWidget = Stack(
                           children: [
                             Container(
                               width: 44,
@@ -215,48 +248,132 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(width: 14),
+                        );
 
-                        Expanded(
+                        final userInfo = Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Text(friend.username, style: AppTextStyles.h4.copyWith(fontSize: 15)),
-                                  const SizedBox(width: 8),
-                                  Text('(${friend.fullName})', style: AppTextStyles.bodySmall),
+                                  Flexible(
+                                    child: Text(
+                                      friend.username,
+                                      style: AppTextStyles.h4.copyWith(fontSize: 15),
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      '(${friend.fullName})',
+                                      style: AppTextStyles.bodySmall,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                    ),
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 3),
-                              Text(friend.status, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                              Text(
+                                friend.status,
+                                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
                             ],
                           ),
-                        ),
+                        );
 
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                        if (isMobileCard) {
+                          final isNarrowMobile = constraints.maxWidth < 420;
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  avatarWidget,
+                                  const SizedBox(width: 12),
+                                  userInfo,
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              if (isNarrowMobile) ...[
+                                Row(
+                                  children: [
+                                    Text('${friend.rating} Rating', style: AppTextStyles.button.copyWith(fontSize: 12)),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.local_fire_department_rounded, size: 14, color: AppColors.orange),
+                                    const SizedBox(width: 2),
+                                    Text('${friend.streak} Streak', style: AppTextStyles.bodySmall.copyWith(fontSize: 11)),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                NeoButton(
+                                  text: 'Challenge ⚔️',
+                                  variant: NeoButtonVariant.orange,
+                                  height: 32,
+                                  isFullWidth: true,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  onPressed: () => _showChallengeDialog(context, friend),
+                                ),
+                              ] else ...[
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text('${friend.rating} Rating', style: AppTextStyles.button.copyWith(fontSize: 12)),
+                                        const SizedBox(width: 8),
+                                        const Icon(Icons.local_fire_department_rounded, size: 14, color: AppColors.orange),
+                                        Text('${friend.streak} Streak', style: AppTextStyles.bodySmall.copyWith(fontSize: 11)),
+                                      ],
+                                    ),
+                                    NeoButton(
+                                      text: 'Challenge ⚔️',
+                                      variant: NeoButtonVariant.orange,
+                                      height: 32,
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                      onPressed: () => _showChallengeDialog(context, friend),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          );
+                        }
+
+                        return Row(
                           children: [
-                            Text('${friend.rating} Rating', style: AppTextStyles.button.copyWith(fontSize: 13)),
-                            Row(
+                            avatarWidget,
+                            const SizedBox(width: 14),
+                            userInfo,
+                            const SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                const Icon(Icons.local_fire_department_rounded, size: 14, color: AppColors.orange),
-                                Text(' ${friend.streak} Streak', style: AppTextStyles.bodySmall.copyWith(fontSize: 11)),
+                                Text('${friend.rating} Rating', style: AppTextStyles.button.copyWith(fontSize: 13)),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.local_fire_department_rounded, size: 14, color: AppColors.orange),
+                                    Text(' ${friend.streak} Streak', style: AppTextStyles.bodySmall.copyWith(fontSize: 11)),
+                                  ],
+                                ),
                               ],
                             ),
+                            const SizedBox(width: 16),
+                            NeoButton(
+                              text: 'Challenge ⚔️',
+                              variant: NeoButtonVariant.orange,
+                              height: 36,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              onPressed: () => _showChallengeDialog(context, friend),
+                            ),
                           ],
-                        ),
-                        const SizedBox(width: 16),
-
-                        NeoButton(
-                          text: 'Challenge ⚔️',
-                          variant: NeoButtonVariant.orange,
-                          height: 36,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                          onPressed: () => _showChallengeDialog(context, friend),
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
                 );

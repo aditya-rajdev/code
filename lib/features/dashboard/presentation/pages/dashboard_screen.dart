@@ -27,34 +27,41 @@ class DashboardScreen extends ConsumerWidget {
         final isWideDesktop = constraints.maxWidth >= 1200;
         final rightPanel = _buildRightUtilityPanel(context, user);
 
+        final dashboardContent = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. Top 4 Quick Action Cards
+            _buildQuickActionCards(context),
+            const SizedBox(height: 20),
+
+            // 2. Upcoming Contests Section
+            _buildUpcomingContestsSection(context),
+            const SizedBox(height: 20),
+
+            // 3. Bottom Split Section (Active Multiplayer Rooms & Friend Activity)
+            _buildBottomSplitSection(context, ref),
+
+            // Stack Right Utility Panel at bottom on Tablet/Mobile (< 1200px)
+            if (!isWideDesktop) ...[
+              const SizedBox(height: 24),
+              rightPanel,
+            ],
+          ],
+        );
+
         return AppLayout(
           title: 'Dashboard',
           currentRoute: RouteNames.dashboard,
           rightPanel: isWideDesktop ? rightPanel : null,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. Top 4 Quick Action Cards
-                _buildQuickActionCards(context),
-                const SizedBox(height: 20),
-
-                // 2. Upcoming Contests Section
-                _buildUpcomingContestsSection(context),
-                const SizedBox(height: 20),
-
-                // 3. Bottom Split Section (Active Multiplayer Rooms & Friend Activity)
-                _buildBottomSplitSection(context, ref),
-
-                // Stack Right Utility Panel at bottom on Tablet/Mobile (< 1200px)
-                if (!isWideDesktop) ...[
-                  const SizedBox(height: 24),
-                  rightPanel,
-                ],
-              ],
-            ),
-          ),
+          child: isWideDesktop
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: dashboardContent,
+                )
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: dashboardContent,
+                ),
         );
       },
     );
@@ -110,6 +117,7 @@ class DashboardScreen extends ConsumerWidget {
 
         if (isNarrow) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
@@ -216,10 +224,14 @@ class DashboardScreen extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              'Upcoming Contests',
-              style: AppTextStyles.h2.copyWith(fontSize: 20),
+            Expanded(
+              child: Text(
+                'Upcoming Contests',
+                style: AppTextStyles.h2.copyWith(fontSize: 18),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
+            const SizedBox(width: 8),
             InkWell(
               onTap: () => context.go(RouteNames.contests),
               borderRadius: BorderRadius.circular(4),
@@ -231,7 +243,7 @@ class DashboardScreen extends ConsumerWidget {
                     Text(
                       'View all →',
                       style: AppTextStyles.button.copyWith(
-                        fontSize: 14,
+                        fontSize: 13,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -278,11 +290,12 @@ class DashboardScreen extends ConsumerWidget {
 
             if (isMobile) {
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   item1,
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   item2,
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   item3,
                 ],
               );
@@ -291,9 +304,9 @@ class DashboardScreen extends ConsumerWidget {
             return Row(
               children: [
                 Expanded(child: item1),
-                const SizedBox(width: 12),
+                const SizedBox(width: 16),
                 Expanded(child: item2),
-                const SizedBox(width: 12),
+                const SizedBox(width: 16),
                 Expanded(child: item3),
               ],
             );
@@ -316,6 +329,7 @@ class DashboardScreen extends ConsumerWidget {
       onTap: () => context.go('/contests/$routeId'),
       borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       child: NeoCard(
+        width: double.infinity,
         padding: const EdgeInsets.all(16),
         shadowOffset: const Offset(3, 3),
         child: Column(
@@ -377,6 +391,7 @@ class DashboardScreen extends ConsumerWidget {
 
         if (isMobile) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               leftRoomsCard,
               const SizedBox(height: 16),
@@ -405,7 +420,7 @@ class DashboardScreen extends ConsumerWidget {
 
   Widget _buildActiveMultiplayerRoomsCard(BuildContext context) {
     return NeoCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       shadowOffset: const Offset(3, 3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,10 +429,14 @@ class DashboardScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Active Multiplayer Rooms',
-                style: AppTextStyles.h3.copyWith(fontSize: 18),
+              Expanded(
+                child: Text(
+                  'Active Multiplayer Rooms',
+                  style: AppTextStyles.h3.copyWith(fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              const SizedBox(width: 8),
               const NeoBadge(
                 text: '● Live',
                 backgroundColor: AppColors.teal,
@@ -477,11 +496,12 @@ class DashboardScreen extends ConsumerWidget {
     required String buttonText,
     required VoidCallback onPressed,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobileRow = constraints.maxWidth < 460;
+
+        if (isMobileRow) {
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
@@ -505,7 +525,7 @@ class DashboardScreen extends ConsumerWidget {
                   NeoBadge(
                     text: badgeText,
                     backgroundColor: AppColors.yellow,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   ),
                 ],
               ),
@@ -517,18 +537,73 @@ class DashboardScreen extends ConsumerWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
+              const SizedBox(height: 10),
+              NeoButton(
+                text: buttonText,
+                variant: NeoButtonVariant.primary,
+                height: 36,
+                isFullWidth: true,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                onPressed: onPressed,
+              ),
             ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        NeoButton(
-          text: buttonText,
-          variant: NeoButtonVariant.primary,
-          height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          onPressed: onPressed,
-        ),
-      ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTextStyles.h4.copyWith(
+                          fontSize: 14,
+                          height: 1.25,
+                          leadingDistribution: TextLeadingDistribution.even,
+                        ),
+                        strutStyle: const StrutStyle(
+                          forceStrutHeight: true,
+                          height: 1.25,
+                          fontSize: 14,
+                        ),
+                      ),
+                      NeoBadge(
+                        text: badgeText,
+                        backgroundColor: AppColors.yellow,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            NeoButton(
+              text: buttonText,
+              variant: NeoButtonVariant.primary,
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              onPressed: onPressed,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -654,6 +729,7 @@ class DashboardScreen extends ConsumerWidget {
   // ===========================================================================
   Widget _buildRightUtilityPanel(BuildContext context, UserModel? user) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildStreakTrackerCard(context, user),
         const SizedBox(height: 16),

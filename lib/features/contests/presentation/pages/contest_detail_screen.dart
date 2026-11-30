@@ -39,56 +39,78 @@ class ContestDetailScreen extends ConsumerWidget {
             // Top Overview Card
             NeoCard(
               backgroundColor: AppColors.cardLight,
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              padding: const EdgeInsets.all(20),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 560;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      NeoBadge(
-                        text: contest.difficulty,
-                        backgroundColor: AppColors.yellow,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          NeoBadge(
+                            text: contest.difficulty,
+                            backgroundColor: AppColors.yellow,
+                          ),
+                          if (contest.status == ContestStatus.live) NeoBadge.live(),
+                          NeoBadge(
+                            text: '${contest.durationMinutes} Minutes',
+                            backgroundColor: AppColors.purple,
+                            textColor: Colors.white,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      if (contest.status == ContestStatus.live) ...[
-                        NeoBadge.live(),
-                        const SizedBox(width: 8),
+                      const SizedBox(height: 12),
+                      Text(contest.title, style: AppTextStyles.h1.copyWith(fontSize: 24)),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Organized by ${contest.organizer} • Starts: ${contest.timeToStartFormatted} • ${contest.participantsCount} coders registered',
+                        style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: 20),
+                      if (isMobile) ...[
+                        NeoButton(
+                          text: contest.isRegistered ? 'Registered (Leave Contest)' : 'Register for Contest',
+                          variant: contest.isRegistered ? NeoButtonVariant.light : NeoButtonVariant.primary,
+                          height: 44,
+                          onPressed: () {
+                            ref.read(contestListProvider.notifier).toggleRegistration(contest.id);
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        NeoButton(
+                          text: 'Enter Arena Workspace →',
+                          variant: NeoButtonVariant.dark,
+                          height: 44,
+                          onPressed: () => context.go(RouteNames.ide),
+                        ),
+                      ] else ...[
+                        Row(
+                          children: [
+                            NeoButton(
+                              text: contest.isRegistered ? 'Registered (Leave Contest)' : 'Register for Contest',
+                              variant: contest.isRegistered ? NeoButtonVariant.light : NeoButtonVariant.primary,
+                              height: 44,
+                              onPressed: () {
+                                ref.read(contestListProvider.notifier).toggleRegistration(contest.id);
+                              },
+                            ),
+                            const SizedBox(width: 12),
+                            NeoButton(
+                              text: 'Enter Arena Workspace →',
+                              variant: NeoButtonVariant.dark,
+                              height: 44,
+                              onPressed: () => context.go(RouteNames.ide),
+                            ),
+                          ],
+                        ),
                       ],
-                      NeoBadge(
-                        text: '${contest.durationMinutes} Minutes',
-                        backgroundColor: AppColors.purple,
-                        textColor: Colors.white,
-                      ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(contest.title, style: AppTextStyles.h1.copyWith(fontSize: 26)),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Organized by ${contest.organizer} • Starts: ${contest.timeToStartFormatted} • ${contest.participantsCount} coders registered',
-                    style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      NeoButton(
-                        text: contest.isRegistered ? 'Registered (Leave Contest)' : 'Register for Contest',
-                        variant: contest.isRegistered ? NeoButtonVariant.light : NeoButtonVariant.primary,
-                        height: 44,
-                        onPressed: () {
-                          ref.read(contestListProvider.notifier).toggleRegistration(contest.id);
-                        },
-                      ),
-                      const SizedBox(width: 12),
-                      NeoButton(
-                        text: 'Enter Arena Workspace →',
-                        variant: NeoButtonVariant.dark,
-                        height: 44,
-                        onPressed: () => context.go(RouteNames.ide),
-                      ),
-                    ],
-                  ),
-                ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
@@ -262,7 +284,7 @@ class ContestDetailScreen extends ConsumerWidget {
             children: [
               Icon(icon, size: 20, color: AppColors.textPrimary),
               const SizedBox(width: 8),
-              Text(title, style: AppTextStyles.h3.copyWith(fontSize: 17)),
+              Expanded(child: Text(title, style: AppTextStyles.h3.copyWith(fontSize: 17))),
             ],
           ),
           const SizedBox(height: 14),

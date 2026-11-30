@@ -59,12 +59,10 @@ class _StreakCalendarScreenState extends ConsumerState<StreakCalendarScreen> {
     return AppLayout(
       title: 'Coding Streak Calendar',
       currentRoute: RouteNames.calendar,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
-          child: NeoCard(
-            padding: const EdgeInsets.all(24),
-            borderRadius: AppDimensions.radiusLarge,
+      child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isMobile = constraints.maxWidth < 650;
@@ -161,23 +159,25 @@ class _StreakCalendarScreenState extends ConsumerState<StreakCalendarScreen> {
                   ),
                 );
 
-                if (isMobile) {
-                  return Column(
-                    children: [
-                      calendarGrid,
-                      const SizedBox(height: 24),
-                      rightStatsCard,
-                    ],
-                  );
-                }
-
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 65, child: calendarGrid),
-                    const SizedBox(width: 24),
-                    Expanded(flex: 35, child: rightStatsCard),
-                  ],
+                return NeoCard(
+                  padding: EdgeInsets.all(isMobile ? 14 : 24),
+                  borderRadius: AppDimensions.radiusLarge,
+                  child: isMobile
+                      ? Column(
+                          children: [
+                            calendarGrid,
+                            const SizedBox(height: 24),
+                            rightStatsCard,
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 65, child: calendarGrid),
+                            const SizedBox(width: 24),
+                            Expanded(flex: 35, child: rightStatsCard),
+                          ],
+                        ),
                 );
               },
             ),
@@ -256,7 +256,14 @@ class _StreakCalendarScreenState extends ConsumerState<StreakCalendarScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTextStyles.bodySmall),
+        Expanded(
+          child: Text(
+            label,
+            style: AppTextStyles.bodySmall,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 8),
         Text(value, style: AppTextStyles.button.copyWith(fontSize: 12)),
       ],
     );

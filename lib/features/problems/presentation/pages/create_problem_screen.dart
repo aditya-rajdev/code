@@ -129,95 +129,113 @@ class _CreateProblemScreenState extends ConsumerState<CreateProblemScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Difficulty', style: AppTextStyles.h4.copyWith(fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                                border: Border.all(color: AppColors.border, width: 2),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<ProblemDifficulty>(
-                                  value: _difficulty,
-                                  isExpanded: true,
-                                  items: ProblemDifficulty.values.map((d) {
-                                    return DropdownMenuItem(
-                                      value: d,
-                                      child: Text(d.name.toUpperCase()),
-                                    );
-                                  }).toList(),
-                                  onChanged: (v) => setState(() => _difficulty = v ?? ProblemDifficulty.medium),
-                                ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isNarrow = constraints.maxWidth < 540;
+
+                      final diffCol = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Difficulty', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                              border: Border.all(color: AppColors.border, width: 2),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<ProblemDifficulty>(
+                                value: _difficulty,
+                                isExpanded: true,
+                                items: ProblemDifficulty.values.map((d) {
+                                  return DropdownMenuItem(
+                                    value: d,
+                                    child: Text(d.name.toUpperCase()),
+                                  );
+                                }).toList(),
+                                onChanged: (v) => setState(() => _difficulty = v ?? ProblemDifficulty.medium),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Marks / Points', style: AppTextStyles.h4.copyWith(fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                                border: Border.all(color: AppColors.border, width: 2),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<int>(
-                                  value: _points,
-                                  isExpanded: true,
-                                  items: [50, 100, 150, 200, 250, 300].map((p) {
-                                    return DropdownMenuItem(value: p, child: Text('$p Points'));
-                                  }).toList(),
-                                  onChanged: (v) => setState(() => _points = v ?? 150),
-                                ),
+                          ),
+                        ],
+                      );
+
+                      final pointsCol = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Marks / Points', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                              border: Border.all(color: AppColors.border, width: 2),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<int>(
+                                value: _points,
+                                isExpanded: true,
+                                items: [50, 100, 150, 200, 250, 300].map((p) {
+                                  return DropdownMenuItem(value: p, child: Text('$p Points'));
+                                }).toList(),
+                                onChanged: (v) => setState(() => _points = v ?? 150),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Time Limit', style: AppTextStyles.h4.copyWith(fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                                border: Border.all(color: AppColors.border, width: 2),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<int>(
-                                  value: _timeLimitMs,
-                                  isExpanded: true,
-                                  items: [500, 1000, 2000, 5000].map((t) {
-                                    return DropdownMenuItem(value: t, child: Text('${t}ms'));
-                                  }).toList(),
-                                  onChanged: (v) => setState(() => _timeLimitMs = v ?? 1000),
-                                ),
+                          ),
+                        ],
+                      );
+
+                      final timeCol = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Time Limit', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                              border: Border.all(color: AppColors.border, width: 2),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<int>(
+                                value: _timeLimitMs,
+                                isExpanded: true,
+                                items: [500, 1000, 2000, 5000].map((t) {
+                                  return DropdownMenuItem(value: t, child: Text('${t}ms'));
+                                }).toList(),
+                                onChanged: (v) => setState(() => _timeLimitMs = v ?? 1000),
                               ),
                             ),
+                          ),
+                        ],
+                      );
+
+                      if (isNarrow) {
+                        return Column(
+                          children: [
+                            diffCol,
+                            const SizedBox(height: 12),
+                            pointsCol,
+                            const SizedBox(height: 12),
+                            timeCol,
                           ],
-                        ),
-                      ),
-                    ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: diffCol),
+                          const SizedBox(width: 14),
+                          Expanded(child: pointsCol),
+                          const SizedBox(width: 14),
+                          Expanded(child: timeCol),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -236,24 +254,40 @@ class _CreateProblemScreenState extends ConsumerState<CreateProblemScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: NeoTextField(
-                          controller: _inputFormatController,
-                          labelText: 'Input Format',
-                          maxLines: 2,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: NeoTextField(
-                          controller: _outputFormatController,
-                          labelText: 'Output Format',
-                          maxLines: 2,
-                        ),
-                      ),
-                    ],
+                  LayoutBuilder(
+                    builder: (context, formatConstraints) {
+                      final isNarrow = formatConstraints.maxWidth < 480;
+
+                      final inputFld = NeoTextField(
+                        controller: _inputFormatController,
+                        labelText: 'Input Format',
+                        maxLines: 2,
+                      );
+
+                      final outputFld = NeoTextField(
+                        controller: _outputFormatController,
+                        labelText: 'Output Format',
+                        maxLines: 2,
+                      );
+
+                      if (isNarrow) {
+                        return Column(
+                          children: [
+                            inputFld,
+                            const SizedBox(height: 14),
+                            outputFld,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: inputFld),
+                          const SizedBox(width: 14),
+                          Expanded(child: outputFld),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -329,24 +363,54 @@ class _CreateProblemScreenState extends ConsumerState<CreateProblemScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+          LayoutBuilder(
+            builder: (context, boxConstraints) {
+              final isSmall = boxConstraints.maxWidth < 450;
+              if (isSmall) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        badge,
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(title, style: AppTextStyles.h4.copyWith(fontSize: 13))),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    NeoButton(
+                      text: '+ Add Case',
+                      variant: NeoButtonVariant.light,
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      onPressed: onAdd,
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  badge,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        badge,
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(title, style: AppTextStyles.h4.copyWith(fontSize: 13))),
+                      ],
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Text(title, style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                  NeoButton(
+                    text: '+ Add Case',
+                    variant: NeoButtonVariant.light,
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    onPressed: onAdd,
+                  ),
                 ],
-              ),
-              NeoButton(
-                text: '+ Add Case',
-                variant: NeoButtonVariant.light,
-                height: 30,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                onPressed: onAdd,
-              ),
-            ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           ...testCases.asMap().entries.map((entry) {

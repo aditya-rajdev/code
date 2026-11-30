@@ -32,6 +32,7 @@ class GroupCompScreen extends ConsumerWidget {
             border: Border.all(color: AppColors.border, width: 1.5),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.timer_outlined, size: 16),
               const SizedBox(width: 4),
@@ -48,147 +49,194 @@ class GroupCompScreen extends ConsumerWidget {
             NeoCard(
               backgroundColor: AppColors.yellow,
               padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  const Icon(Icons.groups_rounded, size: 28, color: AppColors.textPrimary),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Group Competition Mode — Individual Ranking', style: AppTextStyles.h3.copyWith(fontSize: 16)),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${group.participants.length} contestants in room ${group.roomCode}. All coders solve identical problem sets individually. Winner crowned by maximum test-case score and earliest accepted timestamp.',
-                          style: AppTextStyles.bodySmall,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
+
+                  final textContent = Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.groups_rounded, size: 28, color: AppColors.textPrimary),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Group Competition Mode — Individual Ranking', style: AppTextStyles.h3.copyWith(fontSize: 16)),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${group.participants.length} contestants in room ${group.roomCode}. All coders solve identical problem sets individually. Winner crowned by maximum test-case score and earliest accepted timestamp.',
+                              style: AppTextStyles.bodySmall,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                  NeoButton(
+                      ),
+                    ],
+                  );
+
+                  final ideButton = NeoButton(
                     text: 'Enter Coding IDE →',
                     variant: NeoButtonVariant.dark,
                     height: 40,
+                    isFullWidth: isMobile,
                     onPressed: () => context.go(RouteNames.ide),
-                  ),
-                ],
+                  );
+
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        textContent,
+                        const SizedBox(height: 14),
+                        ideButton,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: textContent),
+                      const SizedBox(width: 16),
+                      ideButton,
+                    ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
 
             // Live Individual Standings Table
             NeoCard(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Live Room Standings', style: AppTextStyles.h2.copyWith(fontSize: 18)),
+                      Expanded(
+                        child: Text(
+                          'Live Room Standings',
+                          style: AppTextStyles.h2.copyWith(fontSize: 18),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       NeoBadge.live(),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  // Table Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0F0EB),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-                      border: Border.all(color: AppColors.border, width: 1.5),
-                    ),
-                    child: Row(
-                      children: [
-                        SizedBox(width: 40, child: Text('#', style: AppTextStyles.button.copyWith(fontSize: 12))),
-                        Expanded(flex: 3, child: Text('Contestant', style: AppTextStyles.button.copyWith(fontSize: 12))),
-                        Expanded(flex: 2, child: Text('Solved', style: AppTextStyles.button.copyWith(fontSize: 12))),
-                        Expanded(flex: 2, child: Text('Score', style: AppTextStyles.button.copyWith(fontSize: 12))),
-                        Expanded(flex: 2, child: Text('Last Sub', style: AppTextStyles.button.copyWith(fontSize: 12))),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Contestants List
-                  ...group.participants.map((p) {
-                    final isYou = p.isYou;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: isYou ? AppColors.yellow.withValues(alpha: 0.25) : AppColors.cardLight,
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-                        border: Border.all(
-                          color: isYou ? AppColors.purple : AppColors.border,
-                          width: isYou ? 2 : 1.5,
-                        ),
-                        boxShadow: isYou
-                            ? const [
-                                BoxShadow(color: AppColors.shadow, offset: Offset(2, 2), blurRadius: 0),
-                              ]
-                            : null,
-                      ),
-                      child: Row(
+                  // Scrollable Standings Table on narrow viewports
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 480),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(
-                            width: 40,
-                            child: Text(
-                              '${p.rank}',
-                              style: AppTextStyles.h4.copyWith(
-                                color: p.rank == 1 ? AppColors.orange : AppColors.textPrimary,
-                              ),
+                          // Table Header
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF0F0EB),
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                              border: Border.all(color: AppColors.border, width: 1.5),
                             ),
-                          ),
-                          Expanded(
-                            flex: 3,
                             child: Row(
                               children: [
-                                Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: isYou ? AppColors.purple : const Color(0xFF5C6370),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      p.avatarLetter,
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    p.username,
-                                    style: AppTextStyles.button.copyWith(
-                                      fontSize: 13,
-                                      fontWeight: isYou ? FontWeight.bold : FontWeight.w600,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
+                                SizedBox(width: 40, child: Text('#', style: AppTextStyles.button.copyWith(fontSize: 12))),
+                                SizedBox(width: 160, child: Text('Contestant', style: AppTextStyles.button.copyWith(fontSize: 12))),
+                                SizedBox(width: 80, child: Text('Solved', style: AppTextStyles.button.copyWith(fontSize: 12))),
+                                SizedBox(width: 90, child: Text('Score', style: AppTextStyles.button.copyWith(fontSize: 12))),
+                                SizedBox(width: 80, child: Text('Last Sub', style: AppTextStyles.button.copyWith(fontSize: 12))),
                               ],
                             ),
                           ),
-                          Expanded(
-                            flex: 2,
-                            child: Text('${p.problemsSolved} / 3', style: AppTextStyles.bodyMedium),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text('${p.score} Pts', style: AppTextStyles.h4.copyWith(color: AppColors.purple)),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(p.lastSubmissionTime, style: AppTextStyles.bodySmall),
-                          ),
+                          const SizedBox(height: 8),
+
+                          // Contestants List
+                          ...group.participants.map((p) {
+                            final isYou = p.isYou;
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: isYou ? AppColors.yellow.withValues(alpha: 0.25) : AppColors.cardLight,
+                                borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                                border: Border.all(
+                                  color: isYou ? AppColors.purple : AppColors.border,
+                                  width: isYou ? 2 : 1.5,
+                                ),
+                                boxShadow: isYou
+                                    ? const [
+                                        BoxShadow(color: AppColors.shadow, offset: Offset(2, 2), blurRadius: 0),
+                                      ]
+                                    : null,
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 40,
+                                    child: Text(
+                                      '${p.rank}',
+                                      style: AppTextStyles.h4.copyWith(
+                                        color: p.rank == 1 ? AppColors.orange : AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 160,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 28,
+                                          height: 28,
+                                          decoration: BoxDecoration(
+                                            color: isYou ? AppColors.purple : const Color(0xFF5C6370),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              p.avatarLetter,
+                                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            p.username,
+                                            style: AppTextStyles.button.copyWith(
+                                              fontSize: 13,
+                                              fontWeight: isYou ? FontWeight.bold : FontWeight.w600,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 80,
+                                    child: Text('${p.problemsSolved} / 3', style: AppTextStyles.bodyMedium),
+                                  ),
+                                  SizedBox(
+                                    width: 90,
+                                    child: Text('${p.score} Pts', style: AppTextStyles.h4.copyWith(color: AppColors.purple)),
+                                  ),
+                                  SizedBox(
+                                    width: 80,
+                                    child: Text(p.lastSubmissionTime, style: AppTextStyles.bodySmall),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
                         ],
                       ),
-                    );
-                  }),
+                    ),
+                  ),
                 ],
               ),
             ),

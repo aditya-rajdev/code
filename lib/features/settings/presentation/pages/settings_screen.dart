@@ -33,29 +33,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return AppLayout(
       title: 'Profile & Settings',
       currentRoute: RouteNames.settings,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
-          child: NeoCard(
-            padding: const EdgeInsets.all(24),
-            borderRadius: AppDimensions.radiusLarge,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header Yellow Banner matching reference image: "Profile Settings"
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.yellow,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                    border: Border.all(color: AppColors.border, width: 2),
+      child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: NeoCard(
+              padding: const EdgeInsets.all(24),
+              borderRadius: AppDimensions.radiusLarge,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header Yellow Banner matching reference image: "Profile Settings"
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.yellow,
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                      border: Border.all(color: AppColors.border, width: 2),
+                    ),
+                    child: Text(
+                      'Profile Settings',
+                      style: AppTextStyles.h2.copyWith(fontSize: 20),
+                    ),
                   ),
-                  child: Text(
-                    'Profile Settings',
-                    style: AppTextStyles.h2.copyWith(fontSize: 20),
-                  ),
-                ),
                 const SizedBox(height: 20),
 
                 // Settings Split: Left Sections List | Right Content Card matching reference image
@@ -63,19 +64,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   builder: (context, constraints) {
                     final isMobile = constraints.maxWidth < 620;
 
-                    final leftList = Column(
-                      children: [
-                        _buildSectionItem(0, Icons.person_rounded, 'Profile'),
-                        const SizedBox(height: 8),
-                        _buildSectionItem(1, Icons.translate_rounded, 'Language'),
-                        const SizedBox(height: 8),
-                        _buildSectionItem(2, Icons.tune_rounded, 'Preferences'),
-                        const SizedBox(height: 8),
-                        _buildSectionItem(3, Icons.notifications_none_rounded, 'Notifications'),
-                        const SizedBox(height: 8),
-                        _buildSectionItem(4, Icons.security_rounded, 'Security'),
-                      ],
-                    );
+                    final leftList = isMobile
+                        ? SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                _buildSectionItem(0, Icons.person_rounded, 'Profile'),
+                                const SizedBox(width: 8),
+                                _buildSectionItem(1, Icons.translate_rounded, 'Language'),
+                                const SizedBox(width: 8),
+                                _buildSectionItem(2, Icons.tune_rounded, 'Preferences'),
+                                const SizedBox(width: 8),
+                                _buildSectionItem(3, Icons.notifications_none_rounded, 'Notifications'),
+                                const SizedBox(width: 8),
+                                _buildSectionItem(4, Icons.security_rounded, 'Security'),
+                              ],
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              _buildSectionItem(0, Icons.person_rounded, 'Profile'),
+                              const SizedBox(height: 8),
+                              _buildSectionItem(1, Icons.translate_rounded, 'Language'),
+                              const SizedBox(height: 8),
+                              _buildSectionItem(2, Icons.tune_rounded, 'Preferences'),
+                              const SizedBox(height: 8),
+                              _buildSectionItem(3, Icons.notifications_none_rounded, 'Notifications'),
+                              const SizedBox(height: 8),
+                              _buildSectionItem(4, Icons.security_rounded, 'Security'),
+                            ],
+                          );
 
                     final rightContent = Container(
                       padding: const EdgeInsets.all(18),
@@ -124,14 +142,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
                                     ),
                                     const SizedBox(height: 4),
-                                    Row(
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
                                       children: [
                                         Text('Rating: ${user?.rating ?? 1247}', style: AppTextStyles.button.copyWith(fontSize: 12)),
-                                        const SizedBox(width: 12),
                                         Row(
+                                          mainAxisSize: MainAxisSize.min,
                                           children: [
                                             const Icon(Icons.local_fire_department_rounded, size: 16, color: AppColors.orange),
-                                            Text(' Streak: ${user?.streak ?? 14}', style: AppTextStyles.button.copyWith(fontSize: 12)),
+                                            const SizedBox(width: 2),
+                                            Text('${user?.streak ?? 14}d', style: AppTextStyles.button.copyWith(fontSize: 12)),
                                           ],
                                         ),
                                       ],
@@ -155,9 +176,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                           // Preferred Language Dropdown matching reference image
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Preferred Language', style: AppTextStyles.h4.copyWith(fontSize: 13)),
+                              Expanded(
+                                child: Text(
+                                  'Preferred Language',
+                                  style: AppTextStyles.h4.copyWith(fontSize: 13),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                                 decoration: BoxDecoration(
@@ -263,7 +290,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSectionItem(int index, IconData icon, String label) {
@@ -308,7 +336,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTextStyles.bodyMedium),
+        Expanded(
+          child: Text(
+            label,
+            style: AppTextStyles.bodyMedium,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 8),
         Switch(
           value: value,
           onChanged: onChanged,

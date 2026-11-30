@@ -53,52 +53,47 @@ class ContestListScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
 
                 // Category Pills: All, Live, Upcoming, Ongoing, Past matching reference image
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildFilterPill(
-                        context,
-                        ref,
-                        label: 'All',
-                        isSelected: filterState.category == ContestCategoryFilter.all,
-                        category: ContestCategoryFilter.all,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterPill(
-                        context,
-                        ref,
-                        label: 'Live',
-                        isSelected: filterState.category == ContestCategoryFilter.live,
-                        category: ContestCategoryFilter.live,
-                        badgeColor: AppColors.teal,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterPill(
-                        context,
-                        ref,
-                        label: 'Upcoming',
-                        isSelected: filterState.category == ContestCategoryFilter.upcoming,
-                        category: ContestCategoryFilter.upcoming,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterPill(
-                        context,
-                        ref,
-                        label: 'Ongoing',
-                        isSelected: filterState.category == ContestCategoryFilter.ongoing,
-                        category: ContestCategoryFilter.ongoing,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterPill(
-                        context,
-                        ref,
-                        label: 'Past',
-                        isSelected: filterState.category == ContestCategoryFilter.past,
-                        category: ContestCategoryFilter.past,
-                      ),
-                    ],
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildFilterPill(
+                      context,
+                      ref,
+                      label: 'All',
+                      isSelected: filterState.category == ContestCategoryFilter.all,
+                      category: ContestCategoryFilter.all,
+                    ),
+                    _buildFilterPill(
+                      context,
+                      ref,
+                      label: 'Live',
+                      isSelected: filterState.category == ContestCategoryFilter.live,
+                      category: ContestCategoryFilter.live,
+                      badgeColor: AppColors.teal,
+                    ),
+                    _buildFilterPill(
+                      context,
+                      ref,
+                      label: 'Upcoming',
+                      isSelected: filterState.category == ContestCategoryFilter.upcoming,
+                      category: ContestCategoryFilter.upcoming,
+                    ),
+                    _buildFilterPill(
+                      context,
+                      ref,
+                      label: 'Ongoing',
+                      isSelected: filterState.category == ContestCategoryFilter.ongoing,
+                      category: ContestCategoryFilter.ongoing,
+                    ),
+                    _buildFilterPill(
+                      context,
+                      ref,
+                      label: 'Past',
+                      isSelected: filterState.category == ContestCategoryFilter.past,
+                      category: ContestCategoryFilter.past,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -234,12 +229,13 @@ class ContestListScreen extends ConsumerWidget {
     }
 
     return NeoCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       borderRadius: AppDimensions.radiusMedium,
       onTap: () => context.go('/contests/${contest.id}'),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final isMobile = constraints.maxWidth < 620;
+          final isNarrow = constraints.maxWidth < 420;
 
           final infoColumn = Row(
             children: [
@@ -253,7 +249,7 @@ class ContestListScreen extends ConsumerWidget {
                 ),
                 child: Icon(iconData, color: Colors.white, size: 22),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,13 +257,19 @@ class ContestListScreen extends ConsumerWidget {
                     Text(
                       contest.title,
                       style: AppTextStyles.h4.copyWith(fontSize: 15),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        Text(
-                          '${contest.organizer} • ${contest.durationMinutes}m • ${contest.difficulty}',
-                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                        Flexible(
+                          child: Text(
+                            '${contest.organizer} • ${contest.durationMinutes}m • ${contest.difficulty}',
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (contest.status == ContestStatus.live) ...[
                           const SizedBox(width: 6),
@@ -282,16 +284,28 @@ class ContestListScreen extends ConsumerWidget {
           );
 
           final actionSection = Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: isMobile ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: isMobile ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
             children: [
-              NeoButton(
-                text: buttonText,
-                variant: buttonVariant,
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                onPressed: onAction,
-              ),
-              const SizedBox(width: 14),
+              if (isNarrow)
+                Expanded(
+                  child: NeoButton(
+                    text: buttonText,
+                    variant: buttonVariant,
+                    height: 38,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    onPressed: onAction,
+                  ),
+                )
+              else
+                NeoButton(
+                  text: buttonText,
+                  variant: buttonVariant,
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  onPressed: onAction,
+                ),
+              const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
@@ -299,7 +313,7 @@ class ContestListScreen extends ConsumerWidget {
                   Text(
                     contest.timeToStartFormatted,
                     style: AppTextStyles.button.copyWith(
-                      fontSize: 13,
+                      fontSize: 12,
                       color: contest.timeToStartFormatted == 'Starts Now'
                           ? AppColors.teal
                           : AppColors.textPrimary,

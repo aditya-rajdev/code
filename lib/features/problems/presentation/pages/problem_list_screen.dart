@@ -23,7 +23,12 @@ class ProblemListScreen extends ConsumerWidget {
     final filterNotifier = ref.read(problemFilterProvider.notifier);
 
     // Sync URL category query parameter
-    final categoryParam = GoRouterState.of(context).uri.queryParameters['category'];
+    String? categoryParam;
+    try {
+      categoryParam = GoRouterState.of(context).uri.queryParameters['category'];
+    } catch (_) {
+      categoryParam = null;
+    }
     if (categoryParam != filter.category) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         filterNotifier.setCategory(categoryParam);
@@ -161,31 +166,50 @@ class ProblemListScreen extends ConsumerWidget {
                 final problem = filteredProblems[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: NeoCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                    onTap: () => context.go(RouteNames.ide),
-                    child: Row(
-                      children: [
-                        // Status icon
-                        Icon(
-                          problem.isSolved ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                          color: problem.isSolved ? AppColors.green : Colors.grey,
-                          size: 22,
-                        ),
-                        const SizedBox(width: 14),
+                  child: LayoutBuilder(
+                    builder: (context, cardConstraints) {
+                      final isMobileCard = cardConstraints.maxWidth < 640;
 
-                        // Title & Tags
-                        Expanded(
+                      if (isMobileCard) {
+                        return NeoCard(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          onTap: () => context.go(RouteNames.ide),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${problem.code}. ${problem.title}',
-                                style: AppTextStyles.h4.copyWith(fontSize: 15),
+                              Row(
+                                children: [
+                                  Icon(
+                                    problem.isSolved ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                                    color: problem.isSolved ? AppColors.green : Colors.grey,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${problem.code}. ${problem.title}',
+                                      style: AppTextStyles.h4.copyWith(fontSize: 14),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  NeoBadge(
+                                    text: problem.difficulty.name.toUpperCase(),
+                                    backgroundColor: problem.difficulty == ProblemDifficulty.easy
+                                        ? AppColors.green
+                                        : problem.difficulty == ProblemDifficulty.medium
+                                            ? AppColors.yellow
+                                            : AppColors.red,
+                                    textColor: problem.difficulty == ProblemDifficulty.medium
+                                        ? AppColors.textPrimary
+                                        : Colors.white,
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 8),
                               Wrap(
                                 spacing: 6,
+                                runSpacing: 4,
                                 children: problem.tags.map((t) {
                                   return NeoBadge(
                                     text: t,
@@ -195,47 +219,108 @@ class ProblemListScreen extends ConsumerWidget {
                                   );
                                 }).toList(),
                               ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '${problem.acceptanceRate}% • ${problem.points} Pts',
+                                      style: AppTextStyles.bodySmall.copyWith(fontSize: 11),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  NeoButton(
+                                    text: 'Solve →',
+                                    variant: NeoButtonVariant.primary,
+                                    height: 32,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    onPressed: () => context.go(RouteNames.ide),
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
-                        ),
+                        );
+                      }
 
-                        // Acceptance Rate
-                        Text(
-                          '${problem.acceptanceRate}% Acceptance',
-                          style: AppTextStyles.bodySmall,
-                        ),
-                        const SizedBox(width: 20),
+                      return NeoCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                        onTap: () => context.go(RouteNames.ide),
+                        child: Row(
+                          children: [
+                            // Status icon
+                            Icon(
+                              problem.isSolved ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                              color: problem.isSolved ? AppColors.green : Colors.grey,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 14),
 
-                        // Difficulty
-                        NeoBadge(
-                          text: problem.difficulty.name.toUpperCase(),
-                          backgroundColor: problem.difficulty == ProblemDifficulty.easy
-                              ? AppColors.green
-                              : problem.difficulty == ProblemDifficulty.medium
-                                  ? AppColors.yellow
-                                  : AppColors.red,
-                          textColor: problem.difficulty == ProblemDifficulty.medium
-                              ? AppColors.textPrimary
-                              : Colors.white,
-                        ),
-                        const SizedBox(width: 16),
+                            // Title & Tags
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${problem.code}. ${problem.title}',
+                                    style: AppTextStyles.h4.copyWith(fontSize: 15),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    spacing: 6,
+                                    children: problem.tags.map((t) {
+                                      return NeoBadge(
+                                        text: t,
+                                        backgroundColor: const Color(0xFFF2F2EB),
+                                        textColor: AppColors.textSecondary,
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
+                              ),
+                            ),
 
-                        // Points
-                        Text(
-                          '${problem.points} Pts',
-                          style: AppTextStyles.button.copyWith(color: AppColors.purple),
-                        ),
-                        const SizedBox(width: 16),
+                            // Acceptance Rate
+                            Text(
+                              '${problem.acceptanceRate}% Acceptance',
+                              style: AppTextStyles.bodySmall,
+                            ),
+                            const SizedBox(width: 20),
 
-                        NeoButton(
-                          text: 'Solve →',
-                          variant: NeoButtonVariant.primary,
-                          height: 36,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          onPressed: () => context.go(RouteNames.ide),
+                            // Difficulty
+                            NeoBadge(
+                              text: problem.difficulty.name.toUpperCase(),
+                              backgroundColor: problem.difficulty == ProblemDifficulty.easy
+                                  ? AppColors.green
+                                  : problem.difficulty == ProblemDifficulty.medium
+                                      ? AppColors.yellow
+                                      : AppColors.red,
+                              textColor: problem.difficulty == ProblemDifficulty.medium
+                                  ? AppColors.textPrimary
+                                  : Colors.white,
+                            ),
+                            const SizedBox(width: 16),
+
+                            // Points
+                            Text(
+                              '${problem.points} Pts',
+                              style: AppTextStyles.button.copyWith(color: AppColors.purple),
+                            ),
+                            const SizedBox(width: 16),
+
+                            NeoButton(
+                              text: 'Solve →',
+                              variant: NeoButtonVariant.primary,
+                              height: 36,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              onPressed: () => context.go(RouteNames.ide),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 );
               },

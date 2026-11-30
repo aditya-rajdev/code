@@ -117,19 +117,26 @@ class AppLayout extends StatelessWidget {
                           actions: topbarActions,
                         ),
                         const SizedBox(height: 14),
-                        Expanded(child: child),
+                        Expanded(
+                          child: (isWideDesktop && rightPanel != null)
+                              ? SingleChildScrollView(
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: child),
+                                      const SizedBox(width: 16),
+                                      SizedBox(
+                                        width: 290,
+                                        child: rightPanel!,
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : child,
+                        ),
                       ],
                     ),
                   ),
-                  if (isWideDesktop && rightPanel != null) ...[
-                    const SizedBox(width: 16),
-                    SizedBox(
-                      width: 290,
-                      child: SingleChildScrollView(
-                        child: rightPanel!,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

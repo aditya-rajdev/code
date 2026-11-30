@@ -46,60 +46,93 @@ class _CollegeHubScreenState extends ConsumerState<CollegeHubScreen> {
             // College Header Banner
             NeoCard(
               backgroundColor: const Color(0xFFE0F7F4),
-              padding: const EdgeInsets.all(22),
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.teal,
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                      border: Border.all(color: AppColors.border, width: 2),
-                    ),
-                    child: const Icon(Icons.school_rounded, size: 30, color: AppColors.textPrimary),
-                  ),
-                  const SizedBox(width: 18),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+              padding: const EdgeInsets.all(18),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 620;
+
+                  final logoAndTitle = Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: AppColors.teal,
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                          border: Border.all(color: AppColors.border, width: 2),
+                        ),
+                        child: const Icon(Icons.school_rounded, size: 28, color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Indian Institute of Technology Delhi', style: AppTextStyles.h2.copyWith(fontSize: 20)),
-                            const SizedBox(width: 8),
-                            NeoBadge(text: 'VERIFIED CAMPUS', backgroundColor: AppColors.teal),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                Text('Indian Institute of Technology Delhi', style: AppTextStyles.h2.copyWith(fontSize: 18)),
+                                NeoBadge(text: 'VERIFIED CAMPUS', backgroundColor: AppColors.teal),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Campus Admin Portal • 840 Verified Coders • CSE, ECE, Mech & Math Departments',
+                              style: AppTextStyles.bodySmall,
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Campus Admin Portal • 840 Verified Coders • CSE, ECE, Mech & Math Departments',
-                          style: AppTextStyles.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  NeoButton(
+                      ),
+                    ],
+                  );
+
+                  final importBtn = NeoButton(
                     text: 'Import Students (CSV)',
                     variant: NeoButtonVariant.light,
-                    height: 40,
+                    height: 38,
+                    isFullWidth: isMobile,
                     icon: const Icon(Icons.upload_file_rounded, size: 18),
                     onPressed: () => _showCsvImportDialog(context),
-                  ),
-                ],
+                  );
+
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        logoAndTitle,
+                        const SizedBox(height: 14),
+                        importBtn,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: logoAndTitle),
+                      const SizedBox(width: 16),
+                      importBtn,
+                    ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
 
             // Tab Bar: 0: Contests, 1: Student Verification, 2: Campus Standings
-            Row(
-              children: [
-                _buildTabButton(0, 'Campus Contests'),
-                const SizedBox(width: 10),
-                _buildTabButton(1, 'Student Verification & Eligibility'),
-                const SizedBox(width: 10),
-                _buildTabButton(2, 'Department Standings'),
-              ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildTabButton(0, 'Campus Contests'),
+                  const SizedBox(width: 8),
+                  _buildTabButton(1, 'Student Verification & Eligibility'),
+                  const SizedBox(width: 8),
+                  _buildTabButton(2, 'Department Standings'),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -164,38 +197,103 @@ class _CollegeHubScreenState extends ConsumerState<CollegeHubScreen> {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                   border: Border.all(color: AppColors.border, width: 1.5),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.teal,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.border, width: 1.5),
-                      ),
-                      child: const Icon(Icons.account_balance_rounded, color: Colors.white, size: 22),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isMobileCard = constraints.maxWidth < 540;
+
+                    final info = Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppColors.teal,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.border, width: 1.5),
+                          ),
+                          child: const Icon(Icons.account_balance_rounded, color: Colors.white, size: 22),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(c.title, style: AppTextStyles.h4),
+                              Text('${c.organizer} • ${c.durationMinutes}m • ${c.participantsCount} Verified Students', style: AppTextStyles.bodySmall),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+
+                    final actionRow = LayoutBuilder(
+                      builder: (context, actConstraints) {
+                        final isNarrow = actConstraints.maxWidth < 280;
+                        if (isNarrow) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  NeoBadge(text: 'ELIGIBLE ✔', backgroundColor: AppColors.green, textColor: Colors.white),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              NeoButton(
+                                text: 'Enter Arena →',
+                                variant: NeoButtonVariant.primary,
+                                height: 34,
+                                isFullWidth: true,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                onPressed: () => context.go(RouteNames.ide),
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            NeoBadge(text: 'ELIGIBLE ✔', backgroundColor: AppColors.green, textColor: Colors.white),
+                            NeoButton(
+                              text: 'Enter Arena →',
+                              variant: NeoButtonVariant.primary,
+                              height: 34,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              onPressed: () => context.go(RouteNames.ide),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+
+                    if (isMobileCard) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(c.title, style: AppTextStyles.h4),
-                          Text('${c.organizer} • ${c.durationMinutes}m • ${c.participantsCount} Verified Students', style: AppTextStyles.bodySmall),
+                          info,
+                          const SizedBox(height: 12),
+                          actionRow,
                         ],
-                      ),
-                    ),
-                    NeoBadge(text: 'ELIGIBLE ✔', backgroundColor: AppColors.green, textColor: Colors.white),
-                    const SizedBox(width: 12),
-                    NeoButton(
-                      text: 'Enter Arena →',
-                      variant: NeoButtonVariant.primary,
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      onPressed: () => context.go(RouteNames.ide),
-                    ),
-                  ],
+                      );
+                    }
+
+                    return Row(
+                      children: [
+                        Expanded(child: info),
+                        const SizedBox(width: 12),
+                        NeoBadge(text: 'ELIGIBLE ✔', backgroundColor: AppColors.green, textColor: Colors.white),
+                        const SizedBox(width: 12),
+                        NeoButton(
+                          text: 'Enter Arena →',
+                          variant: NeoButtonVariant.primary,
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          onPressed: () => context.go(RouteNames.ide),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               );
             }),
@@ -215,7 +313,14 @@ class _CollegeHubScreenState extends ConsumerState<CollegeHubScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Pending Student Approvals', style: AppTextStyles.h3.copyWith(fontSize: 17)),
+                Expanded(
+                  child: Text(
+                    'Pending Student Approvals',
+                    style: AppTextStyles.h3.copyWith(fontSize: 17),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
                 NeoBadge(text: '3 PENDING', backgroundColor: AppColors.orange, textColor: Colors.white),
               ],
             ),
@@ -233,50 +338,86 @@ class _CollegeHubScreenState extends ConsumerState<CollegeHubScreen> {
   }
 
   Widget _buildStudentApprovalRow(String name, String roll, String dept, String sem, String email) {
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: AppColors.purple,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.border, width: 1.5),
-          ),
-          child: Center(
-            child: Text(name[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 480;
+
+        final avatarAndDetails = Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.purple,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border, width: 1.5),
+              ),
+              child: Center(
+                child: Text(name[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: AppTextStyles.h4.copyWith(fontSize: 14)),
+                  Text(
+                    '$roll • $dept • $sem ($email)',
+                    style: AppTextStyles.bodySmall,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        final actionButtons = Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            NeoButton(
+              text: 'Approve',
+              variant: NeoButtonVariant.teal,
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Approved student $name!')),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+            NeoButton(
+              text: 'Reject',
+              variant: NeoButtonVariant.light,
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              onPressed: () {},
+            ),
+          ],
+        );
+
+        if (isMobile) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(name, style: AppTextStyles.h4.copyWith(fontSize: 14)),
-              Text('$roll • $dept • $sem ($email)', style: AppTextStyles.bodySmall),
+              avatarAndDetails,
+              const SizedBox(height: 10),
+              actionButtons,
             ],
-          ),
-        ),
-        NeoButton(
-          text: 'Approve',
-          variant: NeoButtonVariant.teal,
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Approved student $name!')),
-            );
-          },
-        ),
-        const SizedBox(width: 8),
-        NeoButton(
-          text: 'Reject',
-          variant: NeoButtonVariant.light,
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          onPressed: () {},
-        ),
-      ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: avatarAndDetails),
+            const SizedBox(width: 8),
+            actionButtons,
+          ],
+        );
+      },
     );
   }
 

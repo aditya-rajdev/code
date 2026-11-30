@@ -108,102 +108,127 @@ class CodeWorkspaceScreen extends ConsumerWidget {
     EditorState state,
     EditorNotifier notifier,
   ) {
-    return NeoCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      borderRadius: AppDimensions.radiusMedium,
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, size: 20),
-            tooltip: 'Back to Dashboard',
-            onPressed: () => context.go(RouteNames.dashboard),
-          ),
-          const SizedBox(width: 6),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 620;
+        final isVeryNarrow = constraints.maxWidth < 400;
 
-          // </> CodeArena logo pill
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.yellow,
-              borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-              border: Border.all(color: AppColors.border, width: 1.5),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  '</>',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'CodeArena',
-                  style: AppTextStyles.h4.copyWith(fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
+        return NeoCard(
+          padding: EdgeInsets.symmetric(horizontal: isVeryNarrow ? 8 : 14, vertical: 8),
+          borderRadius: AppDimensions.radiusMedium,
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                tooltip: 'Back to Dashboard',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                onPressed: () => context.go(RouteNames.dashboard),
+              ),
+              const SizedBox(width: 4),
 
-          // Demo Mode pill
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F5E9),
-              borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-              border: Border.all(color: AppColors.border, width: 1),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.speed_rounded, size: 14, color: AppColors.green),
-                const SizedBox(width: 4),
-                Text(
-                  'Judge Sandbox (Demo Mode)',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+              // </> CodeArena logo pill
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.yellow,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                  border: Border.all(color: AppColors.border, width: 1.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      '</>',
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                    ),
+                    if (!isVeryNarrow) ...[
+                      const SizedBox(width: 5),
+                      Text(
+                        'CodeArena',
+                        style: AppTextStyles.h4.copyWith(fontSize: 13),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              // Demo Mode pill (hide on narrow viewports)
+              if (!isMobile) ...[
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
+                    border: Border.all(color: AppColors.border, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.speed_rounded, size: 14, color: AppColors.green),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Judge Sandbox (Demo Mode)',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-          ),
 
-          const Spacer(),
+              const Spacer(),
 
-          // Time Left: 01:23:17 matching reference image
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF6F6F0),
-              borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
-              border: Border.all(color: AppColors.border, width: 1.5),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.access_time_rounded, size: 16, color: AppColors.textPrimary),
-                const SizedBox(width: 6),
-                Text(
-                  'Time Left: 01:23:17',
-                  style: AppTextStyles.button.copyWith(fontSize: 13),
+              // Time Left matching reference image
+              Flexible(
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isVeryNarrow ? 6 : 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F6F0),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
+                    border: Border.all(color: AppColors.border, width: 1.5),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.access_time_rounded, size: 14, color: AppColors.textPrimary),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          isVeryNarrow ? '01:23:17' : 'Time Left: 01:23:17',
+                          style: AppTextStyles.button.copyWith(fontSize: 11),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
+              ),
+              const SizedBox(width: 4),
 
-          // Fullscreen expand button
-          IconButton(
-            icon: Icon(
-              state.isFullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
-              color: AppColors.textPrimary,
-            ),
-            tooltip: 'Fullscreen Toggle',
-            onPressed: () => notifier.toggleFullscreen(),
+              // Fullscreen expand button
+              IconButton(
+                icon: Icon(
+                  state.isFullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+                  color: AppColors.textPrimary,
+                  size: 20,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                tooltip: 'Fullscreen Toggle',
+                onPressed: () => notifier.toggleFullscreen(),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -278,10 +303,15 @@ class CodeWorkspaceScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'A. ${problem.title}',
-                        style: AppTextStyles.h2.copyWith(fontSize: 20),
+                      Expanded(
+                        child: Text(
+                          'A. ${problem.title}',
+                          style: AppTextStyles.h2.copyWith(fontSize: 20),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       NeoBadge(
                         text: problem.difficulty.name.toUpperCase(),
                         backgroundColor: problem.difficulty == ProblemDifficulty.easy
@@ -392,84 +422,93 @@ class CodeWorkspaceScreen extends ConsumerWidget {
           children: [
             // Editor Toolbar matching reference image:
             // Language selector dropdown, Run > (Green), Submit 🚀 (Black)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: const BoxDecoration(
-                color: Color(0xFF22232E),
-                border: Border(bottom: BorderSide(color: AppColors.border, width: 2)),
-              ),
-              child: Row(
-                children: [
-                  // Language Selector Dropdown
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2C2D38),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-                      border: Border.all(color: const Color(0xFF45475A), width: 1.5),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: state.selectedLanguage.id,
-                        dropdownColor: const Color(0xFF22232E),
-                        icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                        items: EditorLanguage.supportedLanguages.map((lang) {
-                          return DropdownMenuItem<String>(
-                            value: lang.id,
-                            child: Row(
-                              children: [
-                                const Icon(Icons.code_rounded, size: 16, color: AppColors.yellow),
-                                const SizedBox(width: 8),
-                                Text(
-                                  lang.name,
-                                  style: AppTextStyles.button.copyWith(color: Colors.white, fontSize: 13),
+            LayoutBuilder(
+              builder: (context, barConstraints) {
+                final isNarrow = barConstraints.maxWidth < 450;
+
+                return Container(
+                  padding: EdgeInsets.symmetric(horizontal: isNarrow ? 8 : 14, vertical: 8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF22232E),
+                    border: Border(bottom: BorderSide(color: AppColors.border, width: 2)),
+                  ),
+                  child: Row(
+                    children: [
+                      // Language Selector Dropdown
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2C2D38),
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                          border: Border.all(color: const Color(0xFF45475A), width: 1.5),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: state.selectedLanguage.id,
+                            dropdownColor: const Color(0xFF22232E),
+                            icon: const Icon(Icons.arrow_drop_down, color: Colors.white, size: 18),
+                            items: EditorLanguage.supportedLanguages.map((lang) {
+                              return DropdownMenuItem<String>(
+                                value: lang.id,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.code_rounded, size: 14, color: AppColors.yellow),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      lang.name,
+                                      style: AppTextStyles.button.copyWith(color: Colors.white, fontSize: 12),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (langId) {
-                          if (langId != null) {
-                            final lang = EditorLanguage.findById(langId);
-                            notifier.changeLanguage(lang);
-                          }
-                        },
+                              );
+                            }).toList(),
+                            onChanged: (langId) {
+                              if (langId != null) {
+                                final lang = EditorLanguage.findById(langId);
+                                notifier.changeLanguage(lang);
+                              }
+                            },
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
 
-                  const Spacer(),
+                      const Spacer(),
 
-                  // Reset code icon button
-                  IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 18),
-                    tooltip: 'Reset to Starter Code',
-                    onPressed: () => notifier.resetCode(),
-                  ),
-                  const SizedBox(width: 8),
+                      // Reset code icon button
+                      IconButton(
+                        icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 18),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                        tooltip: 'Reset to Starter Code',
+                        onPressed: () => notifier.resetCode(),
+                      ),
+                      const SizedBox(width: 6),
 
-                  // Run Button (Green NeoButton) matching reference image
-                  NeoButton(
-                    text: 'Run >',
-                    variant: NeoButtonVariant.green,
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    isLoading: state.executionStatus == ExecutionStatus.running,
-                    onPressed: () => notifier.runCode(),
-                  ),
-                  const SizedBox(width: 8),
+                      // Run Button (Green NeoButton) matching reference image
+                      NeoButton(
+                        text: 'Run >',
+                        variant: NeoButtonVariant.green,
+                        height: 34,
+                        padding: EdgeInsets.symmetric(horizontal: isNarrow ? 10 : 16, vertical: 4),
+                        isLoading: state.executionStatus == ExecutionStatus.running,
+                        onPressed: () => notifier.runCode(),
+                      ),
+                      const SizedBox(width: 6),
 
-                  // Submit Button (Black/White NeoButton) matching reference image
-                  NeoButton(
-                    text: 'Submit 🚀',
-                    variant: NeoButtonVariant.dark,
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    isLoading: state.executionStatus == ExecutionStatus.running,
-                    onPressed: () => notifier.submitSolution(),
+                      // Submit Button (Black/White NeoButton) matching reference image
+                      NeoButton(
+                        text: isNarrow ? 'Submit' : 'Submit 🚀',
+                        variant: NeoButtonVariant.dark,
+                        height: 34,
+                        padding: EdgeInsets.symmetric(horizontal: isNarrow ? 10 : 16, vertical: 4),
+                        isLoading: state.executionStatus == ExecutionStatus.running,
+                        onPressed: () => notifier.submitSolution(),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
 
             // Code Editor
